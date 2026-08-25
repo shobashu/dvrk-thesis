@@ -1,5 +1,58 @@
-﻿\section{Conclusion \& Future Work}
+\section{Conclusion \& Future Work}
 \label{sec:conclusion}
+
+\subsection{Conclusion}
+
+The goal of this thesis was real-time monitoring of dVRK task
+performance (Section~\ref{subsec:goal}): feedback computed from
+sensor and vision data during the trial itself, not from a human
+rater or a post-hoc review. Section~\ref{sec:background} found that
+no prior approach was simultaneously automated, real-time, and
+deployed on physical hardware (Table~\ref{tab:related_work}). The
+system built here closes that gap for one task: it merges trial time,
+path length, rate of orientation change, cylinder orientation, object
+state, and contact force into one pipeline that runs on the physical
+dVRK during the trial (Section~\ref{sec:methods}), with 3D
+localization as the one deliberately post-hoc exception, kept offline
+to validate the live measures rather than to replace them
+(Section~\ref{sec:discussion}).
+
+What this thesis reports, though, is bench validation by the author,
+not a trainee study: the individual components work, the detector and
+the object-state classifier both hit reasonable accuracy on held-out
+data (Section~\ref{sec:results}), and one full trial through the
+merged pipeline behaves as designed
+(Section~\ref{subsec:results_integrated_trial}). Whether these
+measures actually separate novice from expert performance, and
+whether delivering them live during the task helps a trainee learn
+faster, is untested (Section~\ref{sec:discussion}). The contribution
+here is the real-time measurement layer itself, not yet evidence that
+it improves training outcomes.
+
+\subsection{Future Work}
+
+\paragraph{A trainee study.} The most direct next step is running this
+system with real trainees, novices and experts, rather than only the
+author. The formative study that shaped this thesis
+(Section~\ref{subsec:formative_study}) already collected such data on
+an earlier version of the task; repeating that with the pipeline
+described here would show whether these real-time measures separate
+skill levels the way completion time alone does not, and whether
+seeing them live changes how a trainee performs, in line with Laca et
+al.'s finding that real-time feedback helps low performers most
+(Section~\ref{subsec:motivation}).
+
+\paragraph{A closed-loop, difficulty-adaptive task.} The longer-term
+vision behind this thesis is a task whose difficulty changes trial by
+trial, based on the trainee's own score on the previous one
+(Section~\ref{subsec:goal}): a farther peg, or a tighter orientation
+tolerance, once the trainee is doing well. The real-time measures
+built here are what such a loop would score each trial on. A first
+step toward it already exists: the formative study's peg-breakage
+finding (Section~\ref{subsec:formative_study}) led to a redesigned
+task board with shorter pegs, built but not used in this thesis
+(Figure~\ref{fig:old_new_taskpad}), meant to survive the rougher
+handling that comes with a harder, adaptive difficulty setting.
 
 \begin{figure}[h]
 \centering
@@ -8,8 +61,32 @@
 with 1-inch pegs, used for all experiments in this thesis. (B) The
 redesigned board, with 0.5-inch pegs, built from the formative-study
 findings (Section~\ref{subsec:formative_study}) for the future
-closed-loop, difficulty-adaptive task described below, not used in
+closed-loop, difficulty-adaptive task described above, not used in
 this thesis.}
 \label{fig:old_new_taskpad}
 \end{figure}
 
+\paragraph{Multi-cylinder tracking.} The task itself already supports
+trials with all four cylinders in play at once
+(Section~\ref{subsec:task}), but the object-state classifier and the
+3D localization method each track only one cylinder at a time
+(Section~\ref{sec:discussion}). Extending both to the multi-cylinder
+case would let every measure in Table~\ref{tab:data_timing} run under
+the same conditions, rather than falling back to a single cylinder for
+two of them.
+
+\paragraph{A more reliable object-state classifier.} The classifier's
+out-of-fold evaluation is weakest exactly where the rule-based
+labeler it was bootstrapped from also struggled: telling held and
+dropped apart, and recognizing lost, which is most often misread as
+held (Section~\ref{subsec:results_state_classifier}). More labeled
+sessions, or features beyond pixel velocity and bounding-box position,
+are the likely path to closing that gap.
+
+\paragraph{Robustness beyond one lighting and camera setup.} The HSV
+thresholds behind cylinder orientation, and the YOLOv8 detector
+underneath every other vision-based measure, were tuned and trained
+on one camera, one board, and one lighting setup
+(Section~\ref{sec:discussion}). Testing, and if necessary retuning,
+against different lighting or a repositioned camera would show how
+much of this pipeline transfers as-is to another setup.

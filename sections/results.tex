@@ -15,17 +15,69 @@ quantitative check against the real-time claim this thesis makes.
 \subsection{An Integrated Trial}
 \label{subsec:results_integrated_trial}
 
-% PLACEHOLDER: walk through one representative trial end to end, in
-% the order the pipeline itself produces it (Section~\ref{subsec:pipeline_overview}):
-% trial time and path length live in the GUI; rate of orientation
-% change printed to the terminal; the upright/color-down check and
-% object-state classification at placement; the force popup after the
-% trial ends. The point is to show these together, as the trainee
-% would actually see them from a single trial, not as separate
-% one-off numbers.
-% TODO: pick 1-3 representative trials (e.g. a clean success, a drop,
-% a wrong-color placement) and report what every measure showed for
-% each, ideally with a screenshot/photo of the GUI and force popup.
+The pipeline runs the measures from Section~\ref{sec:methods} as one
+merged, multimodal system and each module can be
+turned on or off independently at the start of a session. Before a
+trial starts, the operator is prompted, one setting at a time, to
+choose the trial trigger, how a trial ends, and which measures to
+enable, each with a default the operator can just accept.
+
+For the trial walked through below, every module was enabled: the
+Arduino trigger, ending on placement rather than carry-back, path
+length, orientation rate, the force sensor, the YOLO-based orientation
+check, the XGBoost object-state classifier, and the SAM2 depth-camera
+registration recording alongside it. To keep this single-trial
+walkthrough readable and enable all the chosen metrics, 
+the task board was reduced to one cylinder
+instead of the usual four.
+
+Figure~\ref{fig:integrated_trial} follows the trial through the
+pipeline stage by stage. (A) At rest, before the trial starts, the
+object-state classifier reports the cylinder "stationary". (B) Once the
+cylinder is lifted off its center peg, the Arduino trigger starts the
+trial: the GUI's progress bar appears, and the classifier switches to
+"held". (C) Once the cylinder is placed on the lit target peg, the trial
+ends: the GUI shows the force plot and the orientation check's result
+(Success or Not), and the classifier returns to "stationary". (D) After
+the trial, the terminal reports its totals: path length and rate of
+orientation change.
+
+% TODO: uncomment once figures/integrated_trial_{A,B,C,D}.png exist
+% \begin{figure}[h]
+% \centering
+% \begin{subfigure}[b]{0.48\textwidth}
+% \centering
+% \includegraphics[width=\textwidth]{figures/integrated_trial_A.png}
+% \caption{At rest: object state STATIONARY}
+% \label{fig:integrated_trial_a}
+% \end{subfigure}
+% \hfill
+% \begin{subfigure}[b]{0.48\textwidth}
+% \centering
+% \includegraphics[width=\textwidth]{figures/integrated_trial_B.png}
+% \caption{Cylinder lifted: GUI progress bar appears; object state HELD}
+% \label{fig:integrated_trial_b}
+% \end{subfigure}
+%
+% \begin{subfigure}[b]{0.48\textwidth}
+% \centering
+% \includegraphics[width=\textwidth]{figures/integrated_trial_C.png}
+% \caption{Cylinder placed: force plot and orientation result shown;
+% object state STATIONARY}
+% \label{fig:integrated_trial_c}
+% \end{subfigure}
+% \hfill
+% \begin{subfigure}[b]{0.48\textwidth}
+% \centering
+% \includegraphics[width=\textwidth]{figures/integrated_trial_D.png}
+% \caption{Terminal output: total path length and rate of orientation
+% change}
+% \label{fig:integrated_trial_d}
+% \end{subfigure}
+% \caption{One trial followed through the full pipeline, every module
+% enabled, on a board reduced to a single cylinder.}
+% \label{fig:integrated_trial}
+% \end{figure}
 
 \subsection{Timing}
 \label{subsec:results_timing}

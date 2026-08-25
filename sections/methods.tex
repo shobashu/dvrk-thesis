@@ -5,12 +5,11 @@
 \label{subsec:pipeline_overview}
 
 The measures below come from one integrated pipeline, not independent
-scripts, built from modules the user can enable independently at the
+scripts, built from modules the research can enable independently at the
 start of a session: the trial trigger itself, path length, orientation
-rate, the force sensor, and the vision-based orientation check
-(Section~\ref{subsec:gui_trial_clock}). What follows describes each
-module as merged into that one pipeline, for the case where all of
-them are enabled.
+rate, the force sensor, and the vision-based orientation check.
+What follows describes each module as merged into that one pipeline, 
+for the case where all of them are enabled.
 
 Lifting the cylinder off its center peg triggers the Arduino
 board signal (Section~\ref{subsec:task}); this starts the GUI trial
@@ -18,20 +17,21 @@ clock and begins path-length accumulation. Placing the cylinder on its
 target peg triggers the matching Arduino signal and stops the clock. At
 that instant, HSV segmentation on the YOLOv8-detected~\cite{yolov8} cylinder estimates
 its orientation and checks whether the correct face, blue or white, as
-indicated by the lit target peg (Section~\ref{subsec:task}), ended
+indicated by the lit target peg, ended
 face down. Once the trial ends, a popup reports the force applied to
 the task pad during the trial, read from the ATI sensor: the peak
 force, how many times it crossed a fixed contact threshold, and a
 graph of force against time.
 
 Table~\ref{tab:data_timing} summarizes every measure the pipeline
-collects: its timing class, what triggers it, and how it reaches the
-trainee.
+collects: its timing class, what triggers it, how it reaches the
+trainee, and whether it tracks a single cylinder or scales to
+multiple in play at once.
 
 \begin{table}[h]
 \centering
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{|p{5.2cm}|p{3.5cm}|p{5.6cm}|p{5.6cm}|p{2.4cm}|}
+\begin{tabular}{|p{4.8cm}|p{3.4cm}|p{5.6cm}|p{5.6cm}|p{2cm}|}
 \hline
 \textbf{Data / Measure} & \textbf{Timing} & \textbf{Trigger} &
 \textbf{Feedback} & \textbf{Cylinders} \\
@@ -66,7 +66,7 @@ Continuous, event-triggered at placement &
 Two binary indicators (upright, correct color down) &
 Multiple \\[4pt]
 \hline
-Object state (4 classes) &
+Object state (4 classes)~\cite{xgboost} &
 Real-time &
 Continuous &
 Status indicator &
@@ -115,9 +115,9 @@ Each window shows the elapsed time against the trial's time limit, a
 progress bar that turns from green to orange once most of that time
 has passed, and orange to red as the limit gets close, and the
 running path length for both arms, in millimeters, all updated live
-while the clock runs.
-% TODO: code appendix reference (source: dvrk_shujiro/dvrk_shujiro/,
-% main.py + gui/timer_window.py + nodes/task_timer_node.py)
+while the clock runs.\footnote{Implementation details in
+\texttt{main.py}, \texttt{gui/timer\_window.py}, and
+\texttt{nodes/task\_timer\_node.py}~\cite{dvrk_shujiro}.}
 
 \subsection{Kinematic Metrics}
 \label{subsec:kinematic_metrics}
@@ -134,7 +134,9 @@ $p_{i-1}$ is added to a running total:
 L = \sum_{i=1}^{N} \lVert p_i - p_{i-1} \rVert
   = \sum_{i=1}^{N} \sqrt{(x_i - x_{i-1})^2 + (y_i - y_{i-1})^2 + (z_i - z_{i-1})^2}.
 \end{equation}
-$L$ is shown live in the GUI, in millimeters.
+$L$ is shown live in the GUI, in millimeters.\footnote{Implementation
+details in \texttt{metrics/metrics\_tracker.py} and
+\texttt{nodes/task\_timer\_node.py}~\cite{dvrk_shujiro}.}
 
 \paragraph{Rate of orientation change.} At each new tool-tip
 orientation sample, given as a unit quaternion $Q_{j+1}$, the rotation
@@ -155,11 +157,15 @@ C = \frac{1}{N-1}\sum_{j=1}^{N-1} \frac{|\Delta\theta_{j,j+1}|}{\Delta t_{j,j+1}
 \end{equation}
 where $N$ is the number of samples in the trial and $\Delta
 t_{j,j+1}$ is the time between consecutive samples $j$ and $j+1$,
-reported in degrees per second. Unlike path length, this is not drawn
+reported in degrees per second.\footnote{Implementation details in
+\texttt{utils/quaternion\_math.py} and
+\texttt{metrics\_tracker.py}~\cite{dvrk_shujiro}.} Unlike path length, this is not drawn
 in the GUI: it is printed to the terminal once per second during the
 trial. Sharon et al. found this measure separated expert from novice
-performance on needle-driving and suturing tasks, alongside classical
-measures such as task time and path length.
+performance on needle-driving and suturing tasks, with experienced 
+surgeons almost twice as fast in orientation change as
+novices in both of their datasets.
+
 
 \subsection{Ground Contact Detection}
 \label{subsec:ground_contact}
@@ -167,18 +173,20 @@ measures such as task time and path length.
 The ATI force sensor is connected to a separate computer, which
 streams its readings over UDP to the main pipeline; a receiver process
 listens for these packets and republishes them as a live force
-signal. Contact force is therefore read live throughout the trial, so
-the measurement itself is real-time; showing it to the trainee live
-was not the goal, though. Streaming it continuously would compete for
-the trainee's attention with the trial clock and path length during
-the trial itself, so it is instead summarized right after each trial
-ends, when the trainee can focus on it.
+signal.\footnote{Implementation details in
+\texttt{scripts/ati\_sensor\_udp\_receiver.py}~\cite{dvrk_shujiro}.}
+Contact force is therefore read live throughout the trial, so the
+measurement itself is real-time. The reported force is the total
+contact force, the Euclidean norm of the sensor's three force
+components.
 
 Before use, the raw force signal is smoothed with a trailing moving
-average, over 5 samples, to cut sensor and electrical noise. The same
-smoothed signal is used for the peak value, the threshold-crossing
-count, and the plotted graph below, so all three stay consistent with
-each other.
+average, over 5 samples, to cut sensor and electrical
+noise.\footnote{Implementation details in
+\texttt{arduino/force\_orientation\_bridge.py}~\cite{dvrk_shujiro}.}
+The same smoothed signal is used for the peak value, the
+threshold-crossing count, and the plotted graph below, so all three
+stay consistent with each other.
 
 Once the trial ends, a popup window, shown for a few seconds, reports
 the peak (smoothed) force reached during the trial, how many times it
@@ -214,7 +222,9 @@ HSV color jitter (hue $\pm 0.015$, saturation $\pm 0.5$, value $\pm
 jitter ($\pm 0.3$), translation ($\pm 0.1$), mosaic augmentation
 (50\% of images), and small-angle rotation ($\pm 5^\circ$).
 Final detector performance, measured on the held-out test split, is
-reported in Section~\ref{subsec:results_detection}.
+reported in Section~\ref{subsec:results_detection}.\footnote{Implementation
+details in \texttt{scripts/1\_extract\_frames.py} through
+\texttt{scripts/5\_realtime\_infer.py}~\cite{dvrk_shujiro}.}
 
 At inference time, the detector runs continuously on the left camera
 frame, at a lower resolution than training (320$\times$320), and
@@ -223,19 +233,21 @@ feeds the orientation and object-state methods below.
 \subsection{Angular Displacement}
 \label{subsec:angular_displacement}
 
-Cylinder orientation is estimated by HSV color segmentation on the
-cylinder crop the YOLOv8 detector returns. Two color masks are
-extracted from the crop, one for the blue region and one for the
-white region, using fixed HSV thresholds tuned for the task board's
-lighting. For each mask, the centroid is the area-weighted average
-over all connected regions above a minimum pixel count, not just the
-largest one, so that an occluder splitting a color region into two
-visible parts does not throw off the centroid.
+Cylinder orientation is found using HSV color segmentation on the
+cylinder crop returned by the YOLOv8 detector. Two color masks are
+pulled from the crop, one for the blue region and one for the white
+region, using fixed HSV thresholds tuned for the task board's
+lighting. For each mask, the centroid is not just the middle of the
+largest blob: it is the average position over every blob above a
+minimum size, weighted by each blob's area. This way, if something
+blocks part of the cylinder and splits a color region into two
+visible pieces, the centroid still comes out correct.
 
 The orientation angle is the angle between the two centroids,
 measured so that $0^\circ$ means the white cap sits directly above
 the blue body (upright) and $\pm 180^\circ$ means the cylinder is
-inverted:
+inverted \footnote{Implementation
+details in \texttt{scripts/6\_cylinder\_orientation.py}~\cite{dvrk_shujiro}.}:
 \begin{equation}
 \theta = \operatorname{atan2}(x_{\text{blue}} - x_{\text{white}},\;
                                y_{\text{blue}} - y_{\text{white}}).
@@ -262,8 +274,8 @@ cylinder landed correctly, upright and with the cued color facing
 down, against the lit target peg (Section~\ref{subsec:task}).
 
 Separately, a classifier tracks the cylinder across four states:
-stationary (at rest on a peg), held (grasped by the instrument),
-dropped (off the board), and lost (out of the ECM's view). This
+stationary (not moving at all), held (grasped by the instrument),
+dropped (in between stationary and held states), and lost (out of the ECM's view). This
 tracks one cylinder at a time, not multiple cylinders in play at once.
 
 A first version used a rule-based classifier, driven by hand-tuned
@@ -273,77 +285,18 @@ periods. This was not accurate enough on its own, in particular it
 struggled to tell the held and dropped states apart.
 
 Concretely, the rule-based classifier runs one decision pass per
-frame (Figure~\ref{fig:rule_based_decision_tree}). If the cylinder is
-not reliably located this frame, either YOLOv8 found nothing, or the
-detected box implies a physically impossible jump from the previous
-frame (more than \texttt{max\_jump} = 800~px/s, which rejects spurious
-detections elsewhere in the scene), a miss counter increments;
-\texttt{lost\_frames} = 10 consecutive misses trigger LOST, otherwise
-the previous state is kept. When the cylinder is reliably located,
-its raw per-frame pixel displacement and a rolling-average smoothed
-velocity (over \texttt{vel\_window} = 5 frames) drive the remaining
-checks: \texttt{spike\_frames} = 2 consecutive frames at or above
-\texttt{vel\_drop} = 50~px/frame trigger DROPPED outright, regardless
-of the current state; a cylinder already DROPPED returns to
-STATIONARY once it has settled (\texttt{settle\_frames} = 5
-consecutive frames below \texttt{vel\_stat} = 2~px/frame) or after a
-\texttt{drop\_timeout} = 2~s ceiling, in case it comes to rest still
-slightly jittering; a cylinder that was LOST and has just reappeared
-goes straight to HELD rather than STATIONARY, since reappearing
-implies motion; otherwise, the settle counter alone decides between
-STATIONARY and HELD. The counters (\texttt{spike\_frames},
-\texttt{settle\_frames}, \texttt{lost\_frames}) all exist to debounce
-single-frame noise, since a bare threshold on raw displacement
-flickered between states.
+frame: it first checks whether the cylinder is reliably located, then
+uses its per-frame pixel displacement and a smoothed velocity to
+decide between the four states, with debounce counters so that a bare
+threshold on raw displacement does not flicker between states.
+Figure~\ref{fig:rule_based_decision_tree} lays out the full decision
+tree, with every threshold used.
 
 \begin{figure}[h]
 \centering
-\begin{forest}
-for tree={
-  draw,
-  rounded corners,
-  align=center,
-  edge={-latex},
-  l sep+=8pt,
-  s sep+=4pt,
-  font=\scriptsize,
-  text width=2.7cm,
-}
-[Cylinder reliably\\located this frame?
-  [No\\(missed, or jump $>$\\\texttt{max\_jump})
-    [Missed $\geq$\\\texttt{lost\_frames}\\frames in a row?
-      [Yes [\textbf{LOST}, very thick]]
-      [No [keep previous\\state]]
-    ]
-  ]
-  [Yes
-    [Raw disp. $\geq$\\\texttt{vel\_drop} for $\geq$\\\texttt{spike\_frames}\\in a row?
-      [Yes [\textbf{DROPPED}, very thick]]
-      [No
-        [Current\\state?
-          [DROPPED
-            [Settled $\geq$\\\texttt{settle\_frames}, or\\\texttt{drop\_timeout}\\elapsed?
-              [Yes [\textbf{STATIONARY}, very thick]]
-              [No [stay\\\textbf{DROPPED}]]
-            ]
-          ]
-          [LOST
-            [\textbf{HELD}\\(reappeared), very thick]
-          ]
-          [STATIONARY\\/ HELD
-            [Smoothed vel. $<$\\\texttt{vel\_stat} for $\geq$\\\texttt{settle\_frames}\\in a row?
-              [Yes [\textbf{STATIONARY}, very thick]]
-              [No [\textbf{HELD}, very thick]]
-            ]
-          ]
-        ]
-      ]
-    ]
-  ]
-]
-\end{forest}
-\caption{Per-frame decision logic of the rule-based object-state
-classifier, with default parameter values.}
+\includegraphics[width=1\textwidth]{figures/decision_tree.png}
+\caption{Decision tree used by the rule-based classifier, with the
+threshold value used at each step.}
 \label{fig:rule_based_decision_tree}
 \end{figure}
 
@@ -357,7 +310,7 @@ rule-based labeler had gotten it wrong, and this corrected data became
 the ground truth.
 
 An XGBoost classifier was trained on this corrected data: 300 trees,
-maximum depth 6, learning rate 0.05. Each frame's feature vector
+maximum depth 6, learning rate 0.05~\cite{xgboost}. Each frame's feature vector
 combines its current values with those of the four preceding frames
 and their frame-to-frame differences. The model was validated with stratified group $k$-fold
 cross-validation, grouped by session rather than by individual frame,
@@ -366,8 +319,10 @@ scored by macro-averaged F1, so that the rarer states (dropped, lost)
 count as much as the common ones (stationary, held). With only three
 labeled sessions available, and the rarest state present in all three,
 this reduces to 3-fold, leave-one-session-out cross-validation, which
-should be read as a rough signal rather than a precise estimate. Final
-performance, including the out-of-fold per-class breakdown, is
+should be read as a rough signal rather than a precise estimate
+\footnote{Implementation
+details in \texttt{scripts/7\_velocity\_check.py}~\cite{dvrk_shujiro}.}.
+Final performance, including the out-of-fold per-class breakdown, is
 reported in Section~\ref{subsec:results_state_classifier}.
 
 \subsection{3D Localization (Post-Hoc)}
@@ -385,15 +340,17 @@ did not work well enough to use: detection lagged, accuracy was low,
 and the cylinder's centroid was often poorly localized.
 
 The method was rebuilt around Segment Anything 2
-(SAM2)~\cite{sam2} instead, run post-hoc rather than live. Before
+(SAM2)~\cite{sam2} instead, run post-hoc rather than
+live.\footnote{Implementation details in
+\texttt{scripts/depth\_camera/}~\cite{dvrk_shujiro}.} Before
 anything else, the D405's depth exposure, gain, laser power, color
 exposure, and white balance are tuned by hand against a live
 three-panel view (color, colorized depth, and a black/white
 depth-validity mask), until depth is valid across the whole board and
 every peg is clearly visible; the result is saved as a fixed camera
 setting reused by every later stage. The D405 is then calibrated
-once: three clicks on points of known equal height (e.g.\ task board
-corners) fix the board's true "up" axis, correcting for any camera
+once: three clicks on points of known equal height (e.g.\ top of the pegs) 
+fix the board's true "up" axis, correcting for any camera
 tilt, and each of the twelve peg tops is then clicked in turn, each
 click averaging 30 depth frames to get a stable 3D position; the
 twelve positions are reviewed in a 3D plot, checking pairwise height
