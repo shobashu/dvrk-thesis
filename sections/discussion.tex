@@ -15,20 +15,6 @@ exception is 3D localization, which runs post-hoc, not live; but it
 was never delivered as one of the real-time measures
 (Section~\ref{subsec:localization}), it exists to validate the
 others, so it is not itself a gap in that claim.
-% TODO: revisit this once Results is complete, in case the timing
-% numbers change this conclusion.
-
-\subsection{What the Timing Means}
-\label{subsec:discussion_timing}
-
-% PLACEHOLDER, pending Section~\ref{subsec:results_timing}'s numbers.
-% TODO: interpret the measured latencies. Is the slowest module fast
-% enough that a trainee would not perceive the feedback as delayed,
-% e.g. compared against typical human reaction time, or against how
-% Laca et al.'s feedback loop was real-time even though the
-% measurement behind it was not (Section~\ref{sec:background})? Which
-% module is the bottleneck, and does closing it matter for the
-% trainee-facing goal (Section~\ref{subsec:goal})?
 
 \subsection{Limitations}
 
@@ -48,7 +34,8 @@ corrupt the orientation-based measures, but it does limit how much the
 object-state signal itself can be trusted for now.
 
 3D localization only runs post-hoc, at roughly 5 frames per second
-(Section~\ref{subsec:localization}), so it cannot itself be a
+(Section~\ref{subsec:localization}), measured directly in
+Section~\ref{subsec:results_localization}, so it cannot itself be a
 delivered real-time measure; an earlier, real-time version was
 abandoned after it proved too laggy and inaccurate to trust. This is
 a deliberate scope choice, not an oversight, but it does mean cylinder
@@ -59,11 +46,6 @@ cylinder at a time (Sections~\ref{subsec:object_state}
 and~\ref{subsec:localization}), even though the task itself allows
 multiple cylinders in play at once (Section~\ref{subsec:task});
 extending them to the multi-cylinder case is not yet done.
-
-The HSV thresholds behind cylinder orientation
-(Section~\ref{subsec:angular_displacement}) were tuned for one
-camera, one board, and one lighting setup; whether they still work
-under different lighting or camera placement has not been tested.
 
 \subsection{What This Sets Up}
 

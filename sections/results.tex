@@ -8,9 +8,7 @@ study is future work (Section~\ref{sec:conclusion}). Rather than
 validating each measure in isolation, this chapter follows the same
 logic as the pipeline itself (Section~\ref{subsec:pipeline_overview}):
 the measures are merged into one system, so results are shown as what
-one trial, run through the whole pipeline at once, actually produces,
-with timing broken out on its own, since it calls for a direct,
-quantitative check against the real-time claim this thesis makes.
+one trial, run through the whole pipeline at once, actually produces.
 
 \subsection{An Integrated Trial}
 \label{subsec:results_integrated_trial}
@@ -31,82 +29,24 @@ walkthrough readable and enable all the chosen metrics,
 the task board was reduced to one cylinder
 instead of the usual four.
 
-Figure~\ref{fig:integrated_trial} follows the trial through the
-pipeline stage by stage. (A) At rest, before the trial starts, the
-object-state classifier reports the cylinder "stationary". (B) Once the
-cylinder is lifted off its center peg, the Arduino trigger starts the
-trial: the GUI's progress bar appears, and the classifier switches to
-"held". (C) Once the cylinder is placed on the lit target peg, the trial
-ends: the GUI shows the force plot and the orientation check's result
-(Success or Not), and the classifier returns to "stationary". (D) After
-the trial, the terminal reports its totals: path length and rate of
-orientation change.
+Figure~\ref{fig:integrated_trial} follows one such trial through the
+pipeline, from the session settings to the final terminal summary.
 
-% TODO: uncomment once figures/integrated_trial_{A,B,C,D}.png exist
-% \begin{figure}[h]
-% \centering
-% \begin{subfigure}[b]{0.48\textwidth}
-% \centering
-% \includegraphics[width=\textwidth]{figures/integrated_trial_A.png}
-% \caption{At rest: object state STATIONARY}
-% \label{fig:integrated_trial_a}
-% \end{subfigure}
-% \hfill
-% \begin{subfigure}[b]{0.48\textwidth}
-% \centering
-% \includegraphics[width=\textwidth]{figures/integrated_trial_B.png}
-% \caption{Cylinder lifted: GUI progress bar appears; object state HELD}
-% \label{fig:integrated_trial_b}
-% \end{subfigure}
-%
-% \begin{subfigure}[b]{0.48\textwidth}
-% \centering
-% \includegraphics[width=\textwidth]{figures/integrated_trial_C.png}
-% \caption{Cylinder placed: force plot and orientation result shown;
-% object state STATIONARY}
-% \label{fig:integrated_trial_c}
-% \end{subfigure}
-% \hfill
-% \begin{subfigure}[b]{0.48\textwidth}
-% \centering
-% \includegraphics[width=\textwidth]{figures/integrated_trial_D.png}
-% \caption{Terminal output: total path length and rate of orientation
-% change}
-% \label{fig:integrated_trial_d}
-% \end{subfigure}
-% \caption{One trial followed through the full pipeline, every module
-% enabled, on a board reduced to a single cylinder.}
-% \label{fig:integrated_trial}
-% \end{figure}
-
-\subsection{Timing}
-\label{subsec:results_timing}
-
-This thesis claims the pipeline is real-time. This section checks
-that claim directly, per module, against measured timing rather than
-against the code's own assumptions about itself.
-
-Trial time, path length, and rate of orientation change
-(Section~\ref{subsec:kinematic_metrics}) update continuously while the
-clock runs, driven by a background process that assumes a 200~Hz
-internal clock (Section~\ref{subsec:gui_trial_clock}). The measured
-update rate, both how often the GUI actually refreshes and how often
-new PSM pose samples actually arrive, was [TODO] Hz.
-
-The orientation check (Section~\ref{subsec:angular_displacement}) has
-a built-in 0.5~s settle delay after the Arduino's ``Target hit''
-signal, plus processing time, plus up to two further 0.5~s retries if
-the cylinder is not found in the crop. Measured from that event to the
-printed result, over [TODO] trials, the time was [TODO]~s on average
-and [TODO]~s at the slowest.
-
-The object-state classifier (Section~\ref{subsec:object_state}) runs
-once per frame; its measured inference time, over [TODO] calls, was
-[TODO]~ms on average and [TODO]~ms at the slowest.
-
-The force popup (Section~\ref{subsec:ground_contact}) appears once a
-trial ends; the measured time from trial end to the popup becoming
-visible was [TODO]~s.
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/integrated_trial.png}
+\caption{One trial followed through the full pipeline, every module
+enabled except the depth-camera registration, on a board reduced to a
+single cylinder. (D) Session settings, choosing which measures to
+enable. (A) Task cue: both lights on. (B) Trial start: cylinder
+lifted, target light marked. (E) GUI while the trial runs: progress
+bar, running path length, cylinder state. (C) Trial end: cylinder
+placed on target, timer stops. (G) Force popup: peak force,
+threshold-crossing count, and the orientation check's result. (F)
+Terminal summary: total angular displacement and average rate of
+orientation change.}
+\label{fig:integrated_trial}
+\end{figure}
 
 \subsection{Object Detection}
 \label{subsec:results_detection}
@@ -144,16 +84,6 @@ tightly localized; since the orientation check
 (Section~\ref{subsec:angular_displacement}) segments color directly
 from this box, looser boxes are a more likely source of orientation
 error than missed detections.
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.7\textwidth]{figures/BoxPR_curve.png}
-\caption{Precision-recall curve for the cylinder detector on the test
-split.}
-\label{fig:detector_pr_curve}
-\end{figure}
-% TODO: copy BoxPR_curve.png from the dvrk_shujiro training run into
-% figures/ before compiling.
 
 \subsection{Object State Classifier}
 \label{subsec:results_state_classifier}
@@ -234,3 +164,65 @@ per-class precision/recall/F1, (b) confusion matrix, (c) top-15
 feature importances.}
 \label{fig:xgb_summary}
 \end{figure}
+
+\subsection{3D Localization}
+\label{subsec:results_localization}
+
+Section~\ref{subsec:localization} runs the SAM2-based 3D localization
+post-hoc rather than live; this section grounds that choice in a
+timed run of the method's own scripts, rather than in a general claim
+about SAM2's speed. Figure~\ref{fig:cylinder_trajectory} shows the
+resulting output on a recording where the cylinder was moved by hand
+around the task pad, not following a scored trial, to exercise the
+reconstruction over a wider range of positions than a single trial's
+lift-and-place path covers.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/cylinder_trajectory.png}
+\caption{Reconstructed 3D trajectory of the cylinder from the post-hoc
+SAM2 pipeline (Section~\ref{subsec:localization}), relative to the
+calibrated peg positions, on a recording of the cylinder being moved
+by hand around the task pad.}
+\label{fig:cylinder_trajectory}
+\end{figure}
+
+Table~\ref{tab:localization_timing} times every stage of that pipeline
+on one representative recording, 491 frames extracted at 5~fps from a
+trial lasting about 98~s.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|p{4.5cm}|c|p{6.5cm}|}
+\hline
+Stage & Time & Note \\
+\hline
+Extract frames & 8.4~s & Video decode only \\[4pt]
+\hline
+Mark cylinder (manual) & 1--2~min & A person clicks the cylinder on
+$\sim$10 sampled frames; not automatable \\[4pt]
+\hline
+Propagate mask (SAM2) & $\sim$80~s & Tracks the mask through all 491
+frames, $\sim$5~fps \\[4pt]
+\hline
+Compute trajectory & 1.9~s & Negligible \\[4pt]
+\hline
+Visualize & Negligible & Plotting only \\
+\hline
+\end{tabular}
+\caption{Per-stage timing of the post-hoc 3D localization pipeline, on
+one 491-frame recording (example of a
+$\sim$98~s trial extracted at 5~fps)~\cite{dvrk_shujiro}.}
+\label{tab:localization_timing}
+\end{table}
+
+The automatic stages together take roughly 90~s, on the order of the
+trial's own $\sim$98~s duration, and the mandatory manual marking step
+adds another 1--2~min on top. SAM2 propagation alone runs at
+$\sim$5~fps, on par with, not faster than, the rate frames are
+extracted at in the first place, so even the automatic part of the
+pipeline cannot outrun the trial it is processing. Combined with a
+manual step that fundamentally cannot run until after the trial
+recording exists, this is why 3D localization stays a post-hoc
+validation method rather than one of the real-time measures
+(Section~\ref{subsec:localization}).

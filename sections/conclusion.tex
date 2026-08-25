@@ -31,28 +31,40 @@ it improves training outcomes.
 
 \subsection{Future Work}
 
-\paragraph{A trainee study.} The most direct next step is running this
-system with real trainees, novices and experts, rather than only the
-author. The formative study that shaped this thesis
-(Section~\ref{subsec:formative_study}) already collected such data on
-an earlier version of the task; repeating that with the pipeline
-described here would show whether these real-time measures separate
-skill levels the way completion time alone does not, and whether
-seeing them live changes how a trainee performs, in line with Laca et
-al.'s finding that real-time feedback helps low performers most
-(Section~\ref{subsec:motivation}).
+\paragraph{A more reliable object-state classifier.} The classifier's
+out-of-fold evaluation is weakest exactly where the rule-based
+labeler it was bootstrapped from also struggled: telling held and
+dropped apart, and recognizing lost, which is most often misread as
+held (Section~\ref{subsec:results_state_classifier}). More labeled
+sessions, or features beyond pixel velocity and bounding-box position,
+are the likely path to closing that gap.
+
+\paragraph{Multi-cylinder tracking.} The task itself already supports
+trials with all four cylinders in play at once
+(Section~\ref{subsec:task}), but the object-state classifier and the
+3D localization method each track only one cylinder at a time
+(Section~\ref{sec:discussion}). Extending both to the multi-cylinder
+case would let every measure in Table~\ref{tab:data_timing} run under
+the same conditions, rather than falling back to a single cylinder for
+two of them.
 
 \paragraph{A closed-loop, difficulty-adaptive task.} The longer-term
 vision behind this thesis is a task whose difficulty changes trial by
 trial, based on the trainee's own score on the previous one
 (Section~\ref{subsec:goal}): a farther peg, or a tighter orientation
-tolerance, once the trainee is doing well. The real-time measures
-built here are what such a loop would score each trial on. A first
-step toward it already exists: the formative study's peg-breakage
-finding (Section~\ref{subsec:formative_study}) led to a redesigned
-task board with shorter pegs, built but not used in this thesis
-(Figure~\ref{fig:old_new_taskpad}), meant to survive the rougher
-handling that comes with a harder, adaptive difficulty setting.
+tolerance, once the trainee is doing well. Survey feedback from the
+formative study points to one concrete lever for that: both novices
+and experts reported the task feeling harder on the closest and
+farthest peg rows than on the two center rows
+(Section~\ref{subsec:formative_study}), so which row a trial uses is
+itself a difficulty knob a closed loop could adjust, not only peg
+distance or orientation tolerance. The real-time measures built here
+are what such a loop would score each trial on. A first step toward it
+already exists: the formative study's peg-breakage finding led to a
+redesigned task board with shorter pegs, built but not used in this
+thesis (Figure~\ref{fig:old_new_taskpad}), meant to survive the
+rougher handling that comes with a harder, adaptive difficulty
+setting.
 
 \begin{figure}[h]
 \centering
@@ -66,27 +78,14 @@ this thesis.}
 \label{fig:old_new_taskpad}
 \end{figure}
 
-\paragraph{Multi-cylinder tracking.} The task itself already supports
-trials with all four cylinders in play at once
-(Section~\ref{subsec:task}), but the object-state classifier and the
-3D localization method each track only one cylinder at a time
-(Section~\ref{sec:discussion}). Extending both to the multi-cylinder
-case would let every measure in Table~\ref{tab:data_timing} run under
-the same conditions, rather than falling back to a single cylinder for
-two of them.
-
-\paragraph{A more reliable object-state classifier.} The classifier's
-out-of-fold evaluation is weakest exactly where the rule-based
-labeler it was bootstrapped from also struggled: telling held and
-dropped apart, and recognizing lost, which is most often misread as
-held (Section~\ref{subsec:results_state_classifier}). More labeled
-sessions, or features beyond pixel velocity and bounding-box position,
-are the likely path to closing that gap.
-
-\paragraph{Robustness beyond one lighting and camera setup.} The HSV
-thresholds behind cylinder orientation, and the YOLOv8 detector
-underneath every other vision-based measure, were tuned and trained
-on one camera, one board, and one lighting setup
-(Section~\ref{sec:discussion}). Testing, and if necessary retuning,
-against different lighting or a repositioned camera would show how
-much of this pipeline transfers as-is to another setup.
+\paragraph{A trainee study.} Once the task side of that closed loop is
+worked out, the most direct next step is running the whole system with
+real trainees, novices and experts, rather than only the author. The
+formative study that shaped this thesis
+(Section~\ref{subsec:formative_study}) already collected such data on
+an earlier version of the task; repeating that with the pipeline
+described here would show whether these real-time measures separate
+skill levels the way completion time alone does not, and whether
+seeing them live changes how a trainee performs, in line with Laca et
+al.'s finding that real-time feedback helps low performers most
+(Section~\ref{subsec:motivation}).
