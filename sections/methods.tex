@@ -296,56 +296,7 @@ STATIONARY and HELD. The counters (\texttt{spike\_frames},
 single-frame noise, since a bare threshold on raw displacement
 flickered between states.
 
-\begin{figure}[h]
-\centering
-\begin{forest}
-for tree={
-  draw,
-  rounded corners,
-  align=center,
-  edge={-latex},
-  l sep+=8pt,
-  s sep+=4pt,
-  font=\scriptsize,
-  text width=2.7cm,
-}
-[Cylinder reliably\\located this frame?
-  [No\\(missed, or jump $>$\\\texttt{max\_jump})
-    [Missed $\geq$\\\texttt{lost\_frames}\\frames in a row?
-      [Yes [\textbf{LOST}, very thick]]
-      [No [keep previous\\state]]
-    ]
-  ]
-  [Yes
-    [Raw disp. $\geq$\\\texttt{vel\_drop} for $\geq$\\\texttt{spike\_frames}\\in a row?
-      [Yes [\textbf{DROPPED}, very thick]]
-      [No
-        [Current\\state?
-          [DROPPED
-            [Settled $\geq$\\\texttt{settle\_frames}, or\\\texttt{drop\_timeout}\\elapsed?
-              [Yes [\textbf{STATIONARY}, very thick]]
-              [No [stay\\\textbf{DROPPED}]]
-            ]
-          ]
-          [LOST
-            [\textbf{HELD}\\(reappeared), very thick]
-          ]
-          [STATIONARY\\/ HELD
-            [Smoothed vel. $<$\\\texttt{vel\_stat} for $\geq$\\\texttt{settle\_frames}\\in a row?
-              [Yes [\textbf{STATIONARY}, very thick]]
-              [No [\textbf{HELD}, very thick]]
-            ]
-          ]
-        ]
-      ]
-    ]
-  ]
-]
-\end{forest}
-\caption{Per-frame decision logic of the rule-based object-state
-classifier, with default parameter values.}
-\label{fig:rule_based_decision_tree}
-\end{figure}
+
 
 The rule-based classifier's own output was used to bootstrap training
 data for a learned classifier. For each frame, its rule-based state
