@@ -70,7 +70,7 @@ camera, a Logitech HD1080 webcam, was tried as an optional live second
 view for the participant, at either the top or the side of the task
 pad, with an extra pedal to switch to it during the task. This live
 second-view setup was tested but not adopted into the final system.
-Switching to it added an extra pedal on top of the clutch and camera
+Switching to it required an extra pedal, on top of the clutch and camera
 pedals the participant already had to manage, which made the task
 feel overwhelming rather than helpful. It was also not representative
 of real surgery: surgeons operate from the single stereo endoscope
@@ -82,7 +82,7 @@ adding one made the setup less realistic rather than more.
 \includegraphics[width=0.9\textwidth]{figures/depth_ecm_single_pedals_force.png}
 \caption{Camera, pedal, and force sensor setup. A: the dVRK ECM with
 the Intel RealSense D405 mounted on the side; the white arrows mark
-the two positions tried for a live second camera, at the top and at
+the two positions tried for a live second camera, on the top and on
 the side of the task pad. B: the camera tried for that live second
 view, a Logitech HD1080 webcam. C: the extra foot pedal (corner right)
 used to switch to that view during a trial; this live second-view
@@ -94,8 +94,8 @@ E: the same sensor mounted under the task pad, circled in red.}
 \subsection{Sensing}
 \label{subsec:sensing}
 
-Three more kinds of data support the vision data above. Kinematic
-data, joint positions, velocities, and tool-tip position, is read
+Three additional data sources complement the vision data describedabove. Kinematic
+data such as joint positions, velocities, and tool-tip position, is read
 directly from the patient-side arms (PSMs). An Arduino-based circuit
 detects when a task starts and ends, separate from the vision and
 kinematic data. Contact force is measured by an ATI force sensor under
