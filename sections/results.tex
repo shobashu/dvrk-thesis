@@ -2,8 +2,7 @@
 \label{sec:results}
 
 The results below come from bench trials run by the author on the
-physical dVRK, used to validate that the pipeline works as described
-in Section~\ref{sec:methods}, not from a study with trainees; that
+physical dVRK, not from a study with trainees; that
 study is future work (Section~\ref{sec:conclusion}). Rather than
 validating each measure in isolation, this chapter follows the same
 logic as the pipeline itself (Section~\ref{subsec:pipeline_overview}):
@@ -13,18 +12,9 @@ one trial, run through the whole pipeline at once, actually produces.
 \subsection{An Integrated Trial}
 \label{subsec:results_integrated_trial}
 
-The trial walked through below follows the same task described in
-Section~\ref{subsec:task}; see that section for how the
-lift/place sequence, and trial end are defined.
-
-The pipeline runs the measures from Section~\ref{sec:methods} as one
-merged, multimodal system and each module can be
-turned on or off independently at the start of a session. Before a
-trial starts, the operator is prompted, one setting at a time, to
-choose the trial trigger, how a trial ends, and which measures to
-enable, each with a default the operator can just accept.
-
-For the trial walked through below, every module was enabled: the
+Each module can be enabled independently at the start of a session. 
+For the trial walked through
+below, every module was enabled: the
 Arduino trigger, ending on placement rather than carry-back, path
 length, orientation rate, the force sensor, the YOLO-based orientation
 check, the XGBoost object-state classifier, and the SAM2 depth-camera
@@ -55,7 +45,7 @@ orientation change.}
 \subsection{Object Detection}
 \label{subsec:results_detection}
 
-Every measure in Table~\ref{tab:data_timing} depends on the YOLOv8
+Two measures in Table~\ref{tab:data_timing} (cylinder orientation and object state) depends on the YOLOv8
 detector locating the cylinder correctly first, so its accuracy is
 reported on its own rather than only inferred from the pipeline
 behaving well end to end.
@@ -82,28 +72,30 @@ split (85 images, 82 instances).}
 \label{tab:detector_performance}
 \end{table}
 
-The gap between mAP50 and mAP50-95 indicates that while the detector
-rarely misses or misfires on the cylinder, its boxes are not always
-tightly localized; since the orientation check
-(Section~\ref{subsec:angular_displacement}) segments color directly
-from this box, looser boxes are a more likely source of orientation
-error than missed detections.
+The difference between mAP50 and mAP50--95 suggests that the detector
+usually identifies the cylinder correctly, but that its bounding box is
+not always tightly aligned with the cylinder. Because the orientation
+method (Section~\ref{subsec:angular_displacement}) performs color
+segmentation within this bounding box, an imprecise box could include
+background pixels or exclude part of the cylinder. In practice, this
+risk is reduced because the orientation check is performed only after
+the cylinder has been placed on a peg and has had time to settle. At
+this point, the cylinder is stationary and is less likely to be
+affected by motion blur or tool occlusion.
 
 \subsection{Object State Classifier}
 \label{subsec:results_state_classifier}
 
-The XGBoost classifier (Section~\ref{subsec:object_state}) was
-trained on 13{,}098 labeled frames pooled from three sessions
-(4{,}046, 4{,}808, and 4{,}256 rows each before cleaning), covering
+The XGBoost classifier (Section~\ref{subsec:object_state}) was trained
+on 13{,}098 labeled frames pooled from three sessions (4{,}046,
+4{,}808, and 4{,}256 rows, respectively, before cleaning), covering
 73 stationary, 75 held, 44 dropped, and 5 lost events. Lost events
-were kept deliberately few: unlike the other three states, lost does
-not need to be learned from examples, since it is directly recoverable
-procedurally whenever the detector reports nothing for several
-consecutive frames (Section~\ref{subsec:object_state}). Because
-cross-validation is grouped by session (Section~\ref{subsec:object_state}),
-its 3-fold accuracy and F1-macro (Table~\ref{tab:xgb_cv_summary}) are
-a rough signal, not a precise estimate: each fold trains on two
-sessions and validates on a third the model has not seen any part of.
+were deliberately kept few because, unlike the other three states, the
+lost state can be determined procedurally when the detector reports no
+cylinder for several consecutive frames. The 3-fold cross-validation
+accuracy and macro F1 score (Table~\ref{tab:xgb_cv_summary}) should be
+interpreted as preliminary results rather than precise performance
+estimates, since they are based on only three recording sessions.
 
 \begin{table}[h]
 \centering
@@ -172,14 +164,12 @@ feature importances.}
 \subsection{3D Localization}
 \label{subsec:results_localization}
 
-Section~\ref{subsec:localization} runs the SAM2-based 3D localization
-post-hoc rather than live; this section grounds that choice in a
-timed run of the method's own scripts, rather than in a general claim
-about SAM2's speed. Figure~\ref{fig:cylinder_trajectory} shows the
-resulting output on a recording where the cylinder was moved by hand
-around the task pad, not following a scored trial, to exercise the
-reconstruction over a wider range of positions than a single trial's
-lift-and-place path covers.
+Figure~\ref{fig:cylinder_trajectory} shows the resulting output for a
+separate recording in which the cylinder was moved across different
+areas of the task pad. This was not a scored trial; instead, it was
+designed to test the 3D reconstruction over a wider range of positions
+than is covered by the single lift-and-place movement in a typical
+trial.
 
 \begin{figure}[h]
 \centering
@@ -228,5 +218,4 @@ extracted at in the first place, so even the automatic part of the
 pipeline cannot outrun the trial it is processing. Combined with a
 manual step that fundamentally cannot run until after the trial
 recording exists, this is why 3D localization stays a post-hoc
-validation method rather than one of the real-time measures
-(Section~\ref{subsec:localization}).
+validation method rather than one of the real-time measures.

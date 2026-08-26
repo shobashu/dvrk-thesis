@@ -4,7 +4,7 @@
 \subsection{Conclusion}
 
 The goal of this thesis was real-time monitoring of dVRK task
-performance (Section~\ref{subsec:goal}): feedback computed from
+performance: feedback computed from
 sensor and vision data during the trial itself, not from a human
 rater or a post-hoc review. Section~\ref{sec:background} found that
 no prior approach was simultaneously automated, real-time, and
@@ -17,27 +17,32 @@ localization as the one deliberately post-hoc exception, kept offline
 to validate the live measures rather than to replace them
 (Section~\ref{sec:discussion}).
 
-What this thesis reports, though, is bench validation by the author,
-not a trainee study: the individual components work, the detector and
-the object-state classifier both hit reasonable accuracy on held-out
-data (Section~\ref{sec:results}), and one full trial through the
-merged pipeline behaves as designed
-(Section~\ref{subsec:results_integrated_trial}). Whether these
-measures actually separate novice from expert performance, and
-whether delivering them live during the task helps a trainee learn
-faster, is untested (Section~\ref{sec:discussion}). The contribution
-here is the real-time measurement layer itself, not yet evidence that
-it improves training outcomes.
+This thesis presents bench validation conducted by the author, rather
+than a study with trainees. The individual components performed as
+expected: the detector and object-state classifier achieved reasonable
+accuracy on held-out data, and the complete
+pipeline operated as designed in one full trial
+(Section~\ref{subsec:results_integrated_trial}). However, this work has
+not yet tested whether these measures distinguish novice from expert
+performance or whether real-time feedback helps trainees learn faster. The main contribution is the real-time
+measurement system itself, not evidence of improved training outcomes.
 
 \subsection{Future Work}
 
-\paragraph{A more reliable object-state classifier.} The classifier's
-out-of-fold evaluation is weakest exactly where the rule-based
-labeler it was bootstrapped from also struggled: telling held and
-dropped apart, and recognizing lost, which is most often misread as
-held (Section~\ref{subsec:results_state_classifier}). More labeled
-sessions, or features beyond pixel velocity and bounding-box position,
-are the likely path to closing that gap.
+\textbf{A more reliable object-state classifier.} The classifier's
+out-of-fold evaluation is weakest when distinguishing held from dropped
+states and when recognizing lost states, which are most often
+misclassified as held (Section~\ref{subsec:results_state_classifier}).
+One possible alternative is to simplify the problem to stationary versus
+non-stationary classification. In a normal trial, the cylinder is
+expected to be stationary only twice: before pickup and after placement
+on the target peg. An additional stationary period could therefore
+indicate that the cylinder was dropped. This approach would require a
+longer time window for determining stationarity, as well as instructions
+for participants to leave a dropped cylinder still briefly before
+recovering it. Collecting more labeled sessions and incorporating
+features beyond pixel velocity and bounding-box position could also
+improve the current multi-state classifier.
 
 \paragraph{Multi-cylinder tracking.} The task itself already supports
 trials with all four cylinders in play at once
@@ -48,23 +53,24 @@ case would let every measure in Table~\ref{tab:data_timing} run under
 the same conditions, rather than falling back to a single cylinder for
 two of them.
 
-\paragraph{A closed-loop, difficulty-adaptive task.} The longer-term
-vision behind this thesis is a task whose difficulty changes trial by
-trial, based on the trainee's own score on the previous one
-(Section~\ref{subsec:goal}): a farther peg, or a tighter orientation
-tolerance, once the trainee is doing well. Survey feedback from the
-formative study points to one concrete lever for that: both novices
-and experts reported the task feeling harder on the closest and
-farthest peg rows than on the two center rows
-(Section~\ref{subsec:formative_study}), so which row a trial uses is
-itself a difficulty knob a closed loop could adjust, not only peg
-distance or orientation tolerance. The real-time measures built here
-are what such a loop would score each trial on. A first step toward it
-already exists: the formative study's peg-breakage finding led to a
-redesigned task board with shorter pegs, built but not used in this
-thesis (Figure~\ref{fig:old_new_taskpad}), meant to survive the
-rougher handling that comes with a harder, adaptive difficulty
-setting.
+\paragraph{A closed-loop, difficulty-adaptive task.} In the longer
+term, the task could automatically adjust its difficulty from one trial
+to the next using the trainee's score on the previous trial
+(Section~\ref{subsec:goal}). For example, good performance could lead
+to a more distant target peg or a stricter orientation requirement.
+Survey feedback from the formative study suggests another way to adjust
+difficulty: both novices and experts reported that the closest and
+farthest peg rows were more difficult than the two middle rows
+(Section~\ref{subsec:formative_study}). The target row could therefore
+also be selected based on the trainee's performance. The real-time
+measures developed in this thesis would provide the scores needed for
+such a system.
+
+One initial step in this direction has already been taken. Based on the
+formative study finding that pegs could break, a new task board with
+shorter pegs was built (Figure~\ref{fig:old_new_taskpad}). Although it
+was not used in this thesis, it was designed to better withstand the
+rougher handling that may occur in more difficult, adaptive trials.
 
 \begin{figure}[h]
 \centering
@@ -78,14 +84,11 @@ this thesis.}
 \label{fig:old_new_taskpad}
 \end{figure}
 
-\paragraph{A trainee study.} Once the task side of that closed loop is
-worked out, the most direct next step is running the whole system with
-real trainees, novices and experts, rather than only the author. The
-formative study that shaped this thesis
-(Section~\ref{subsec:formative_study}) already collected such data on
-an earlier version of the task; repeating that with the pipeline
-described here would show whether these real-time measures separate
-skill levels the way completion time alone does not, and whether
-seeing them live changes how a trainee performs, in line with Laca et
-al.'s finding that real-time feedback helps low performers most
+\paragraph{A trainee study.} After the adaptive task has been further
+developed, the next step is to evaluate the full system with trainees. Repeating the previous study
+with the pipeline developed here would test whether the real-time
+measures distinguish between skill levels beyond completion time alone.
+It would also test whether showing this feedback during the task
+changes trainee performance, as suggested by Laca et al., who found
+that real-time feedback was most helpful for lower-performing trainees
 (Section~\ref{subsec:motivation}).

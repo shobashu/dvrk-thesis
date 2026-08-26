@@ -43,14 +43,14 @@ Multiple \\[4pt]
 \hline
 Path length &
 Real-time &
-Continuous while clock runs &
-Numeric running total &
+Continuous, lift-to-placement &
+Numeric running total (GUI) &
 Multiple \\[4pt]
 \hline
 Rate of orientation change &
 Real-time &
-Continuous while clock runs &
-Numeric running value &
+Continuous, lift-to-placement &
+Numeric running value (Terminal) &
 Multiple \\[4pt]
 \hline
 Object detection (YOLOv8~\cite{yolov8}) &
@@ -62,13 +62,13 @@ Multiple \\[4pt]
 Cylinder orientation (HSV) &
 Real-time, delayed &
 Continuous, event-triggered at placement &
-Two binary indicators (upright, correct color down) &
+Two binary indicators (GUI) &
 Multiple \\[4pt]
 \hline
 Object state (4 classes)~\cite{xgboost} &
 Real-time &
 Continuous &
-Status indicator &
+Status indicator (GUI)&
 Single \\[4pt]
 \hline
 Contact force &
@@ -108,7 +108,7 @@ where the clock starts and stops on its own once a trial begins,
 independent of pedal state. The results in this thesis use the
 Arduino trigger. Either way, the clock is driven by a background
 process running at 200~Hz, and shown in two small, always-on-top
-floating windows.
+floating windows (Figure~\ref{fig:integrated_trial}.E).
 
 Each window shows the elapsed time against the trial's time limit, a
 progress bar that turns from green to orange once most of that time
@@ -160,7 +160,7 @@ reported in degrees per second.\footnote{Implementation details in
 \texttt{utils/quaternion\_math.py} and
 \texttt{metrics\_tracker.py}~\cite{dvrk_shujiro}.} Unlike path length, this is not drawn
 in the GUI: it is printed to the terminal once per second during the
-trial. Sharon et al. found this measure separated expert from novice
+trial. This measure could separate expert from novice
 performance on needle-driving and suturing tasks, with experienced 
 surgeons almost twice as fast in orientation change as
 novices in both of their datasets.
@@ -198,7 +198,7 @@ marked.
 
 The YOLOv8 detector was trained on video recorded during the task
 itself. Frames were extracted from that recording, uploaded to
-Roboflow~\cite{roboflow}, and initially labeled into four classes:
+Roboflow~\cite{roboflow}, and labeled into four classes:
 cylinder, inactive peg, and lit peg (blue or white). This multi-class
 version was dropped in favor of a single class, cylinder only: the
 outer pegs' lit/inactive state is already known directly from the
@@ -232,15 +232,17 @@ feeds the orientation and object-state methods below.
 \subsection{Angular Displacement}
 \label{subsec:angular_displacement}
 
-Cylinder orientation is found using HSV color segmentation on the
+Cylinder orientation is estimated using HSV color segmentation on the
 cylinder crop returned by the YOLOv8 detector. Two color masks are
-pulled from the crop, one for the blue region and one for the white
-region, using fixed HSV thresholds tuned for the task board's
-lighting. For each mask, the centroid is not just the middle of the
-largest blob: it is the average position over every blob above a
-minimum size, weighted by each blob's area. This way, if something
-blocks part of the cylinder and splits a color region into two
-visible pieces, the centroid still comes out correct.
+extracted from the crop: one for the blue region and one for the white
+region, using fixed HSV thresholds tuned to the task board lighting.
+For each mask, the centroid is not computed simply as the center of the
+largest connected component. Instead, it is calculated as the
+area-weighted average of the centroids of all connected components
+above a minimum size threshold. This makes the estimate more robust to
+partial occlusion: if an object blocks part of the cylinder and splits
+a color region into multiple visible components, all sufficiently large
+components still contribute to the estimated centroid.
 
 The orientation angle is the angle between the two centroids,
 measured so that $0^\circ$ means the white cap sits directly above
@@ -261,17 +263,19 @@ $\theta \approx \pm 180^\circ$. (C) On its side, tilted.}
 \label{fig:cylinder_orientation}
 \end{figure}
 
-This single angle feeds two independent checks, both computed at
-placement (Section~\ref{subsec:pipeline_overview}): whether the
-cylinder is upright, $|\theta| \le 20^\circ$, and whether the correct
-color, the one cued by the lit target peg, ended up facing down,
-taken from whichever centroid sits lower in the crop. A cylinder can
-pass one check and fail the other, e.g. upright but with the wrong
-color down.
+At placement, this angle is compared with the color of the lit target
+peg to verify that the cylinder has been placed with the required side
+facing downward. For a blue target peg, the cylinder must be upright,
+with the blue body facing down and the white cap facing up
+($|\theta| \le 20^\circ$). For a white target peg, the cylinder must be
+inverted, with the white cap facing down and the blue body facing up
+($|\theta| \ge 160^\circ$). Orientations between these ranges,
+including a cylinder placed on its side, fail the check.
 
-The check fires half a second after the target peg is hit, giving the
-cylinder time to settle, and retries up to three times, half a second
-apart, if no cylinder is found in the crop.
+The check is performed half a second after the target peg is hit,
+allowing the cylinder time to settle. If no cylinder is detected in the
+crop, the system retries up to three times at intervals of half a
+second.
 
 \subsection{Object State Detection}
 \label{subsec:object_state}
@@ -323,8 +327,7 @@ combines its current values with those of the four preceding frames
 and their frame-to-frame differences. The model was validated with stratified group $k$-fold
 cross-validation, grouped by session rather than by individual frame,
 so that no fold trains and tests on data from the same recording, and
-scored by macro-averaged F1, so that the rarer states (dropped, lost)
-count as much as the common ones (stationary, held). With only three
+scored by macro-averaged F1. With only three
 labeled sessions available, and the rarest state present in all three,
 this reduces to 3-fold, leave-one-session-out cross-validation, which
 should be read as a rough signal rather than a precise estimate
@@ -347,43 +350,37 @@ detector on that view, run live to get a real-time 3D position. This
 did not work well enough to use: detection lagged, accuracy was low,
 and the cylinder's centroid was often poorly localized.
 
-The method was rebuilt around Segment Anything 2
-(SAM2)~\cite{sam2} instead, run post-hoc rather than
-live.\footnote{Implementation details in
-\texttt{scripts/depth\_camera/}~\cite{dvrk_shujiro}.} Before
-anything else, the D405's depth exposure, gain, laser power, color
-exposure, and white balance are tuned by hand against a live
-three-panel view (color, colorized depth, and a black/white
-depth-validity mask), until depth is valid across the whole board and
-every peg is clearly visible; the result is saved as a fixed camera
-setting reused by every later stage. The D405 is then calibrated
-once: three clicks on points of known equal height (e.g.\ top of the pegs) 
-fix the board's true "up" axis, correcting for any camera
-tilt, and each of the twelve peg tops is then clicked in turn, each
-click averaging 30 depth frames to get a stable 3D position; the
-twelve positions are reviewed in a 3D plot, checking pairwise height
-differences for outliers, before being saved as a fixed reference.
+The final method instead uses Segment Anything 2 (SAM2)~\cite{sam2}
+for offline segmentation.\footnote{Implementation details are available
+in \texttt{scripts/depth\_camera/}~\cite{dvrk_shujiro}.} Before data
+collection, the D405 settings---including depth exposure, gain, laser
+power, color exposure, and white balance---are manually adjusted to
+ensure valid depth measurements across the task board. These settings
+are then fixed for subsequent sessions.
+The camera is also calibrated once before use. The top surfaces of
+three pegs with known equal height are selected to estimate the board's
+vertical axis and compensate for camera tilt. The positions of all
+twelve peg tops are then recorded, with each position averaged over 30
+depth frames. These peg positions provide a fixed 3D reference for the
+task board.
 
-During a session, the D405's color and depth streams are recorded to
-a single file, using the tuned exposure settings; PSM kinematics are
-recorded separately, through the pipeline described above. Afterward,
-frames and their aligned depth images are extracted from that
-recording, and SAM2 segments the cylinder in them: a person clicks a
-few points on the cylinder in a handful of frames to tell SAM2 what
-to track, and SAM2 propagates that mask through the rest of the clip
-on its own. Finally, for each frame, every pixel inside the mask is
-converted to a 3D point using the depth image and the camera's
-calibration, and the median of those points is taken as the
-cylinder's position for that frame; comparing that position to the
-fixed peg positions from calibration gives its distance from, and
-height above, the nearest peg, letting the full trial be visualized
-as a 3D trajectory over the board.
 
-SAM2 produces an accurate mask, but propagating it through a clip runs
-at roughly 5 frames per second, well under the trial's real-time
-budget, so this method runs post-hoc, once a trial (or a small batch
-of trials) has ended, not live during it. Its role in this thesis is
-validation, not live measurement: it gives an accurate offline
-reference for cylinder position, used to check the real-time path
-length measure against ground truth. It is not one of the real-time
-measures the system delivers during a trial (Section~\ref{subsec:scope}).
+During a session, the D405 color and depth streams are recorded. After
+the session, the recording is processed offline. An evaluator provides
+a small number of point prompts on the cylinder in selected frames, and
+SAM2 propagates the resulting cylinder mask through the rest of the
+video. For each frame, depth values within the mask are converted into
+3D points using the camera calibration. The median of these points is
+used as the estimated cylinder position.
+Comparing the cylinder position with the calibrated peg positions makes
+it possible to calculate the cylinder's height above, and distance from,
+the nearest peg. This also allows the cylinder motion to be visualized
+as a 3D trajectory over the task board.
+
+Although SAM2 produces accurate cylinder masks, mask propagation runs
+at approximately 5 frames per second and is therefore too slow for
+real-time use. In this thesis, 3D localization is used only as an
+offline validation method: it provides a reference cylinder trajectory
+for evaluating the real-time path-length measure. It is not included
+among the measures delivered during a trial
+(Section~\ref{subsec:scope}).

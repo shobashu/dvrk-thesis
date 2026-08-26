@@ -18,23 +18,22 @@ others, so it is not itself a gap in that claim.
 
 \subsection{Limitations}
 
-This thesis reports bench trials run by the author, not a trainee
-study (Section~\ref{sec:results}); how these measures perform for
-actual novice and expert trainees, the population this system is
-ultimately for (Section~\ref{subsec:motivation}), is untested.
+This thesis reports bench trials conducted by the author rather than a
+study involving trainees. Therefore, the performance of these measures
+with novice and expert trainees, the population for whom the system is
+ultimately intended, has not yet been
+evaluated.
 
 The object-state classifier's reliability is not yet established: the
 rule-based labeler it was bootstrapped from struggled specifically to
-tell the held and dropped states apart
-(Section~\ref{subsec:object_state}), and the learned classifier's own
+tell the held and dropped states apart, and the learned classifier's own
 cross-validated accuracy is not yet measured. Because placement
 scoring and object state are reported independently
 (Section~\ref{subsec:object_state}), a classifier error here does not
 corrupt the orientation-based measures, but it does limit how much the
 object-state signal itself can be trusted for now.
 
-3D localization only runs post-hoc, at roughly 5 frames per second
-(Section~\ref{subsec:localization}), measured directly in
+3D localization only runs post-hoc, at roughly 5 frames per second, measured directly in
 Section~\ref{subsec:results_localization}, so it cannot itself be a
 delivered real-time measure; an earlier, real-time version was
 abandoned after it proved too laggy and inaccurate to trust. This is
