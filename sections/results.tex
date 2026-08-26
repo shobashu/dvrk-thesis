@@ -55,23 +55,6 @@ a held-out test split of 85 frames, 82 of them containing the
 cylinder, drawn from the same recording sessions as training.
 Table~\ref{tab:detector_performance} summarizes the result.
 
-\begin{table}[h]
-\centering
-\begin{tabular}{lc}
-\hline
-Metric & Value \\
-\hline
-Precision & 0.996 \\
-Recall & 1.000 \\
-mAP50 & 0.995 \\
-mAP50-95 & 0.783 \\
-\hline
-\end{tabular}
-\caption{YOLOv8 cylinder detector performance on the held-out test
-split (85 images, 82 instances).}
-\label{tab:detector_performance}
-\end{table}
-
 The difference between mAP50 and mAP50--95 suggests that the detector
 usually identifies the cylinder correctly, but that its bounding box is
 not always tightly aligned with the cylinder. Because the orientation
@@ -99,6 +82,25 @@ estimates, since they are based on only three recording sessions.
 
 \begin{table}[h]
 \centering
+\begin{subtable}[t]{0.48\textwidth}
+\centering
+\begin{tabular}{lc}
+\hline
+Metric & Value \\
+\hline
+Precision & 0.996 \\
+Recall & 1.000 \\
+mAP50 & 0.995 \\
+mAP50-95 & 0.783 \\
+\hline
+\end{tabular}
+\caption{YOLOv8 cylinder detector performance on the held-out test
+split (85 images, 82 instances).}
+\label{tab:detector_performance}
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.48\textwidth}
+\centering
 \begin{tabular}{lc}
 \hline
 Metric & Value (mean $\pm$ std) \\
@@ -110,6 +112,8 @@ F1-macro & 0.722 $\pm$ 0.111 \\
 \caption{3-fold, leave-one-session-out cross-validation summary for
 the object-state classifier.}
 \label{tab:xgb_cv_summary}
+\end{subtable}
+\caption{Detector and object-state classifier performance summaries.}
 \end{table}
 
 The pooled out-of-fold predictions (Figure~\ref{fig:xgb_oof_metrics})
