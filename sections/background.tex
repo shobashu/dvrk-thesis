@@ -8,13 +8,15 @@ benchmark: kinematic and video recordings of surgeons performing
 bench-top tasks, paired with expert skill ratings. Studies that use the
 kinematic side of this data compute features such as path length,
 velocity, and jerk from the recorded trajectories, then correlate them
-with the expert ratings to separate novice from expert performance.
+with the expert ratings to separate novice from expert
+performance~\cite{lefor2020motion}.
 Studies that use the video side instead apply object detection to track
 task progress directly from what the camera sees, catching information
 kinematics alone cannot, such as object identity, object state, and
-spatial relationships between objects and the task environment; the
-computational cost is significant, since detection and segmentation pipelines 
-that are accurate enough to track a task's progress are typically too heavy to 
+spatial relationships between objects and the task
+environment~\cite{huaulme2023petraw}; the
+computational cost is significant, since detection and segmentation pipelines
+that are accurate enough to track a task's progress are typically too heavy to
 run at camera frame rate.
 
 Either way, these proxies are computed after the trial ends. The
@@ -25,8 +27,9 @@ of this feedback reaches the trainee while the trial is still running.
 
 The closest related work is Hu et al.~\cite{hu2026}, who combine
 kinematic and vision data from the da Vinci system to predict surgical
-skill in real time. They predict one general OSATS skill score for a
-suturing task, not task-specific metrics.
+skill in real time. They predict one general Objective Structured Assessment 
+of Robotic Skills (OSATS) skill score for a
+suturing task, not task-specific metrics lower level metrics as explored in this thesis.
 
 Their results show that combining kinematic and vision data works
 better than using either alone, that predictions track the surgeon's
@@ -35,7 +38,7 @@ generalize better than models trained on novice ones. But two
 gaps remain. First, they predict one general skill score, not the
 task-specific measures this thesis targets (Section~\ref{subsec:scope}).
 Second, their model can predict from live data in principle, but they
-only test it on recorded trials, not on a robot running in real time.
+only test it on recorded trials, not on a surgical platform running in real time.
 
 \subsection{Real-Time Feedback Attempts}
 
@@ -50,7 +53,7 @@ but the measurement behind it is not. \\
 
 
 Table~\ref{tab:related_work} lines up these three streams against what
-this thesis targets: automated, real-time, and on physical robot.
+this thesis targets: automated, real-time, and on a physical surgical platform.
 
 \begin{table}[h]
 \centering
@@ -69,7 +72,7 @@ skill score in real time &
 Evaluated offline on recorded trials; predicts general skill, not
 task-specific metrics \\[4pt]
 \hline
-Real-time feedback (Laca et al.~\cite{laca2022}) &
+Real-time feedback attempts (Laca et al.~\cite{laca2022}) &
 Real-time feedback during a robotic dissection task, on physical
 hardware &
 Performance is still scored post-hoc, by blinded human video review \\[4pt]
@@ -93,15 +96,15 @@ surgeons with more than 250 hours of laparoscopic teleoperated
 experience), using an earlier version of the task board used here.
 
 That data collection led to several findings that shaped this thesis.
-The camera views participants preferred informed the vision setup
+Participants' preferred camera views shaped the vision setup used here
 (Section~\ref{subsec:vision}). Experts mentioned their frustration of
-being able to use only one arm, PSM1, with no clutch and no way to move
-the camera. Separately, novice participants moved less smoothly, which
-repeatedly broke pegs on the board. From survey feedback, both novices
-and experts also reported the task, described in more detail in
-Section~\ref{subsec:task}, feeling harder on the closest and farthest
-peg rows than on the two center rows, a difficulty difference tied to
-which row a trial uses, not just to the trainee's own skill.
-These findings are picked back up as future work
-(Section~\ref{sec:conclusion}).
+being able to use only one arm, Patient-Side Manipulator 1 (PSM1,
+corresponding to the right hand), with no clutch and no way to move
+the camera. Separately, novice participants moved less smoothly, and a few 
+broke a side peg (made with clear resin) on the board. Finally, from survey feedback, both novices and experts also reported
+that the task (described in more detail in Section~\ref{subsec:task})
+felt harder on the closest and farthest peg rows than on the two center
+rows -- suggesting the difficulty difference is tied to which row a
+trial uses, not just to the trainee's own skill. These findings are
+picked back up as future work (Section~\ref{sec:conclusion}).
 
