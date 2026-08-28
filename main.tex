@@ -10,10 +10,10 @@
 \title{
   \includegraphics[height=1.6cm]{pictures/SUSig_2color_Stree_StnfrdOnly_Left.png}
   \hspace{1.5cm}
-  \includegraphics[height=1.6cm]{pictures/logo-epfl-1024x576.png}
+  \includegraphics[height=1.5cm]{pictures/logo-epfl-1024x576.png}
   \\[7mm]
-  \LARGE Real-Time Multimodal Performance Assessment for dVRK \\[3mm]
-  \includegraphics[width=0.7\textwidth]{pictures/dvrk.jpg}
+  \LARGE Real-Time Multimodal Performance Assessment for Teleoperated Surgical Robots \\[3mm]
+  \includegraphics[width=0.7\textwidth]{pictures/dvrk3.png}
 }
 \author{
   \large
@@ -43,34 +43,38 @@ robotic surgical training, but existing systems either compute
 performance measures only after a task ends (post-hoc), or depend on a
 human rater to trigger and score feedback during the trial. We present
 a multimodal system that measures peg-transfer task performance live,
-on a physical da Vinci Research Kit, with no human rater at any point
-in the loop. Peg transfer is one of the core Fundamentals of
-Laparoscopic Surgery (FLS) tasks used to train surgeons on
-instrument control, making it a natural benchmark for automated
-skill assessment on the da Vinci platform. The system fuses kinematic, visual, and force data through
-an event-triggered pipeline: trial time and instrument path length are
-tracked in real time, cylinder orientation is checked at placement via
-HSV segmentation on a YOLOv8-detected cylinder, and contact force is
-reported immediately after each trial. In addition, using a depth camera mounted alongside the endoscope, we
-compute a SAM2-based 3D localization measure
-post-hoc, since it is too slow for real-time use.
-We demonstrate the system on the physical surgical platform, showing
-that automated, real-time, on-platform performance measurement is
-feasible for a structured surgical training task; laying the
-groundwork for a closed-loop, difficulty-adaptive training system,
-where task difficulty is adjusted automatically based on the
-trainee's performance across trials.
+on a physical da Vinci Research Kit (dVRK), with no human rater at any
+point in the loop. Peg transfer is one of the core Fundamentals of
+Laparoscopic Surgery (FLS) tasks used to train surgeons on instrument
+control, making it a natural benchmark for automated skill assessment
+on the dVRK. The system fuses kinematic, visual, and force data through
+an event-triggered pipeline. Three measures are provided live, during
+the trial: trial time, gated by a pedal-triggered Arduino signal;
+instrument path length, from robot kinematics; and cylinder orientation
+at placement, from HSV segmentation on a YOLOv8-detected cylinder. Two
+further measures are reported after the trial. Contact force, sensed
+continuously by a sensor under the task pad, is reported once the trial
+ends -- a deliberate interface choice to avoid overwhelming the trainee
+with an additional real-time stream, not a technical constraint. A
+SAM2-based 3D localization measure, computed from a depth camera
+mounted alongside the endoscope, is provided post-hoc because it is too
+slow for real-time use, an inherent limitation of the current pipeline.
+We demonstrate the system on the physical dVRK, showing that automated,
+real-time, on-platform performance measurement and feedback is feasible
+for a structured surgical training task. This lays the foundation for
+future work on a closed-loop, difficulty-adaptive training system,
+where task difficulty is adjusted automatically based on the trainee's
+performance across trials.
 \end{abstract}
 
 \newpage
 \section*{Acknowledgments}
 
-I would like to thank everyone who supported this thesis. My
+I appreciate the contributions of everyone who supported this thesis. I thank my
 supervisors, Prof. Allison Okamura (Stanford University) and Prof.
-Josephine Hughes (EPFL), for their guidance throughout this project.
-My mentors, Mary Kate Gale and Brian Vuong, for their support and
-feedback at every stage. Gosia Wojciechowska, for her administrative
-support. And all the members of the Charm Lab, for making this work
+Josephine Hughes (EPFL) for their guidance throughout this project; my mentors, Mary Kate Gale and Brian Vuong for their support and
+feedback at every stage; and Gosia Wojciechowska for her administrative
+support. I also thank the Stanford Robotics Center, the dVRK consortium, Intuitive Surgical, Inc.\, and all the members of the Stanford CHARM Lab for making this work
 possible.
 
 \newpage

@@ -1,28 +1,28 @@
 ﻿\section{System Design \& Task Setup}
 \label{sec:system_design}
 
-\subsection{Hardware}
-
-Experiments were run on a da Vinci Research Kit (dVRK)~\cite{dvrk}. The
-dVRK has a da Vinci S surgeon console connected to da Vinci Si
-patient-side arms, fitted with bipolar fenestrated forceps. Two
-patient-side arms, PSM1 and PSM2, can be controlled; trials can use
-either arm alone or both together.
-
-\subsection{Task}
+\subsection{Hardware \& Task}
 \label{subsec:task}
 
-The task is to move cylinders between pegs. Each cylinder is two-toned,
-blue on the bottom face and white on the top, so the same cylinder can
-be placed blue-side-down or white-side-down depending on the trial.
-Depending on the trial, one or all four cylinders are in play at once.
-At rest, cylinders sit on four center yellow pegs, 3D-printed in PLA. 
-Eight more pegs sit around the outside of the board, 3D-printed in
-clear resin (V4) so each can be lit from inside. Each outer peg has an
-embedded LED that lights up blue or white to show the target cylinder
-and where it should go next.
+Experiments were conducted using a dVRK (see picture on the title page)~\cite{dvrk}, 
+consisting of a 
+da Vinci S surgeon console connected to da Vinci Si patient-side manipulators 
+fitted with bipolar fenestrated forceps. Two patient-side manipulators, 
+PSM1 and PSM2, were available and could be operated either individually 
+or simultaneously.
 
-Each trial follows a fixed sequence (Figure~\ref{fig:task_sequence}).
+The task (Figure~\ref{fig:task_sequence}) is to move cylinders between pegs.
+Each cylinder is two-toned, blue on the bottom face and white on the top, so
+the same cylinder can be placed blue-side-down or white-side-down depending
+on the trial. Depending on the trial, one or all four cylinders are in play
+at once. At rest, cylinders sit on four center yellow pegs, 3D-printed in
+PLA. Eight additional pegs are positioned around the outside of the board
+and are 3D-printed using Formlabs Clear Resin V4, a transparent
+stereolithography (SLA) photopolymer resin, so that they can be illuminated
+internally. Each outer peg has an embedded LED that lights up blue or white
+to show the target cylinder and where it should go next.
+
+Each trial follows a fixed sequence.
 At the start, two lights of one color turn on, one on each side of a
 cylinder. Cylinders always rest blue-side down; the light color tells
 the participant which side should face down once the cylinder is
@@ -50,8 +50,9 @@ another row (white).}
 \end{figure}
 
 The board is electrified with conductive paint, giving real-time
-detection of cylinder placement and removal: touching a cylinder to a
-peg closes a circuit for that peg. This gives a direct, ground-truth
+detection of cylinder placement and removal: moving the cylinder changes the 
+contact between a conductive trace at its base and the peg's conductive paint,
+which the circuit for that peg detects. This gives a direct, ground-truth
 signal for whether a cylinder is on a peg or in transit, without
 relying on the vision pipeline.
 
@@ -91,13 +92,13 @@ E: the same sensor mounted under the task pad, circled in red.}
 \label{fig:ecm_pedals}
 \end{figure}
 
-\subsection{Sensing}
+\subsection{Additional Sensors}
 \label{subsec:sensing}
 
-Three additional data sources complement the vision data describedabove. Kinematic
+Three additional data sources complement the vision data described above. Kinematic
 data such as joint positions, velocities, and tool-tip position, is read
 directly from the patient-side arms (PSMs). An Arduino-based circuit
 detects when a task starts and ends, separate from the vision and
-kinematic data. Contact force is measured by an ATI force sensor under
-the task pad, which picks up force applied on the taskpad
+kinematic data. Contact force is measured by a force sensor (ATI Mini45) under
+the task pad, which measures the force applied on the taskpad
 (Figure~\ref{fig:ecm_pedals}).

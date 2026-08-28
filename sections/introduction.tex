@@ -3,25 +3,23 @@
 \subsection{Scope}
 \label{subsec:scope}
 
-This thesis makes one deliberate scope decision: it evaluates the task,
-not the skill, and analyzes it quantitatively. Performance is measured
-on a single, well-defined task, not global surgical skill. Task-level
-metrics such as completion time, path length, angular displacement, object
-state; are objective and computable in real time. Surgical skill is
-broader, harder to define, and harder to measure objectively: it is
-heavily context-dependent, varying with procedure type, instrument
+%This thesis makes one deliberate scope decision: it evaluates the task, not the skill, and analyzes it quantitatively. 
+The scope of this thesis is the measurement of task performance during real-time execution of a single, well-defined task. Task-level
+metrics such as completion time, path length, angular displacement, and object
+state are objective and computable in real time. While some prior work focuses on surgical skill~\cite{boal2024objective} , this is
+broader and harder to measure objectively than task performance; it is context-dependent and varies with procedure type, instrument
 used, and other factors that a single task-level metric does not
-capture. This choice shapes every design decision that follows. 
+capture. Compared to measurements of general task performance, a single task is more feasible for analysis and validation. The choice to scope the project around real-time, single task performance shapes all the design decisions in this thesis. 
 
 \subsection{Goal}
 \label{subsec:goal}
 
-The goal is real-time monitoring of dVRK (daVinci Research Kit) task performance. Feedback
-reaches the trainee during the task, not through post-hoc review. The
-target task is peg transfer, one of the core Fundamentals of
+The goal is real-time monitoring of da Vinci Research Kit (dVRK) task performance, specifically for a peg transfer task. Feedback
+reaches the trainee during execution of the task, as opposed to post-hoc review. The
+peg transfer task is one of the core Fundamentals of
 Laparoscopic Surgery (FLS) tasks used to train instrument
-control~\cite{peters2004fls}: the trainee moves a cylinder between pegs
-on a task pad under stereo endoscopic vision.
+control~\cite{peters2004fls}. In this task, the trainee moves a cylinder between pegs
+on a task board under stereo endoscopic vision.
 
 The system measures each trial directly from sensor and vision data,
 without a human rater watching the trial. Seven measures are tracked as
@@ -29,15 +27,12 @@ the trial runs: completion time; path length and rate of orientation
 change of the instrument tip; angular displacement, state, and
 trajectory of the grasped object; and applied force on the
 task board.
-This thesis does not collapse these measures into a single computed
-score. Instead, the system logs the full multimodal stream and
-displays the subset judged useful as real-time feedback to the
-trainee.
+Rather than reducing performance to a single score, the system records the full multimodal data stream. This gives training-system designers the flexibility to compute composite or meta-scores suited to their needs, while keeping the original measurements available for further analysis or different feedback strategies. During the task, the system presents the trainee with the measures selected for real-time feedback.
 
-The long-term vision goes beyond monitoring a single trial: a
+The long-term vision of this research goes beyond monitoring a single trial. We envision a
 closed-loop, difficulty-adaptive training system, where difficulty
-(e.g., a farther peg, or a tighter orientation tolerance) changes trial
-by trial based on the trainee's prior score. Section~\ref{sec:conclusion}
+(e.g., a farther movement, or a tighter tolerance) changes trial
+by trial based on the trainee's prior score~\cite{rota2024adaptive}. Section~\ref{subsec:future_work}
 outlines one path toward that vision, building on the real-time
 measurement layer presented here.
 
@@ -45,33 +40,33 @@ measurement layer presented here.
 \label{subsec:motivation}
 
 \paragraph{Real-time feedback accelerates learning.} Trainees who can see
-their performance in real-time can correct their
+their performance in real time can correct their
 technique immediately. They do not have to wait for a debrief after the console
 session ends. In a randomized trial on a robotic surgical task, real-time
 feedback lowered trainees' error rate and raised their skill score,
 compared to a no-feedback control~\cite{laca2022}. The most significant progress was
 observed among trainees who initially performed poorly. Real-time monitoring turns every
 trial into a feedback opportunity, not just a data point for later
-analysis.
+analysis~\cite{gale2026feedback}.
 
 \paragraph{Automated capture catches what human observers miss.} A
-human observer watching a live trial cannot catch everything at once:
-a brief arm collision, a light touch on the environment, a small wrist
+human observer watching a live trial cannot catch everything at once; they might miss
+a brief arm collision, a light touch on the environment, or a small wrist
 over-rotation. These moments are easy to miss live, and hard to recall
 or reconstruct later from memory or video~\cite{reiley2010review}.
-Computer vision or sensors do not have this problem. They log every such event automatically and precisely, so
+Computer vision and other sensors do not have this problem. They log every such event automatically and precisely, so
 the record does not depend on what the observer happened to notice.
 
-\paragraph{Multimodal data can surface metrics that redefine
-proficiency.} Completion time is the traditional proxy for skill, but it
+\paragraph{Multimodal data can surface new metrics for
+task performance.} Completion time is a traditional proxy for performance, but it
 collapses a lot of information into one number. Beyond completion time,
-multimodal data lets us search for new performance metrics, such as
+multimodal data lets us test for new performance metrics, such as
 motion smoothness, instrument path efficiency, or grasp stability, that
-quantitatively distinguish expert from novice behavior. Sharon et
-al.~\cite{sharon2021} showed exactly this: rate of orientation change,
+quantitatively distinguish expert from novice behavior. For example, Sharon et
+al.~\cite{sharon2021} showed that the rate of orientation change,
 a metric only visible with motion tracking, separates expert from
 novice performance where completion time alone does not. Metrics like
-this could redefine how surgical proficiency is measured.
+this could redefine how surgical task performance is measured.
 
 %\subsection{Contribution}
 
