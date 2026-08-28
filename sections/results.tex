@@ -45,7 +45,7 @@ the orientation check's result.}
 \subsection{Object Detection}
 \label{subsec:results_detection}
 
-Two measures in Table~\ref{tab:data_timing} (cylinder orientation and object state) depends on the YOLOv8
+Two measures in Table~\ref{tab:data_timing} (cylinder orientation and object state) depend on the YOLOv8
 detector locating the cylinder correctly first, so its accuracy is
 reported on its own rather than only inferred from the pipeline
 behaving well end to end.
@@ -166,8 +166,8 @@ that pipeline on one representative recording, 491 frames extracted at
 The automatic stages together take roughly 90~s, on the order of the
 trial's own $\sim$98~s duration, and the mandatory manual marking step
 adds another 1--2~min on top. SAM2 propagation alone runs at
-$\sim$5~fps, on par with, not faster than, the rate frames are
-extracted at in the first place, so even the automatic part of the
+$\sim$5~fps, on par with, not faster than, the rate at which frames
+are extracted in the first place, so even the automatic part of the
 pipeline cannot outrun the trial it is processing. Combined with a
 manual step that fundamentally cannot run until after the trial
 recording exists, this is why 3D localization stays a post-hoc
