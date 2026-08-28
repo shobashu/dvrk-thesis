@@ -18,29 +18,25 @@ localization as the one deliberately post-hoc exception, kept offline
 to validate the live measures rather than to replace them
 (Section~\ref{sec:discussion}).
 
-This thesis presents bench validation conducted by the author, rather
-than a study with trainees. The individual components performed as
-expected: the detector and object-state classifier achieved reasonable
-accuracy on held-out data, and the complete
+This thesis presents bench validation conducted by the author rather
+than a study with trainees: the detector and object-state classifier
+achieved reasonable accuracy on held-out data, and the complete
 pipeline operated as designed in one full trial
-(Section~\ref{subsec:results_integrated_trial}). However, this work has
-not yet tested whether these measures distinguish novice from expert
-performance or whether real-time feedback helps trainees learn faster. The main contribution is the real-time
-measurement system itself, not evidence of improved training outcomes.
+(Section~\ref{subsec:results_integrated_trial}). The main contribution
+is a working real-time measurement system, ready to support the
+trainee studies proposed as future work.
 
 \subsection{Future Work}
 \label{subsec:future_work}
 
 \textbf{A more reliable object-state classifier.} The classifier is
-weakest at distinguishing held from dropped, and at recognizing lost,
-which is most often misread as held
+weakest at distinguishing held from dropped
 (Section~\ref{subsec:results_state_classifier}). One alternative is to
 simplify the problem to stationary versus non-stationary: since the
 cylinder should only be stationary before pickup and after placement,
 an extra stationary period would indicate a drop, though this needs a
 longer stationarity window and participants briefly pausing a dropped
-cylinder before recovering it. More labeled sessions and features
-beyond pixel velocity and bounding-box position could also help.
+cylinder before recovering it.
 
 \paragraph{Multi-cylinder tracking.} The task itself already supports
 trials with all four cylinders in play at once
@@ -74,6 +70,5 @@ developed, the next step is to evaluate the full system with trainees. Repeating
 with the pipeline developed here would test whether the real-time
 measures distinguish between skill levels beyond completion time alone.
 It would also test whether showing this feedback during the task
-changes trainee performance, as suggested by Laca et al., who found
-that real-time feedback was most helpful for lower-performing trainees
-(Section~\ref{subsec:motivation}).
+changes trainee performance, as suggested by Laca et al.~\cite{laca2022}, who found
+that real-time feedback was most helpful for lower-performing trainees.

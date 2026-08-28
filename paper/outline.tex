@@ -151,7 +151,7 @@ in \texttt{sections/background.tex}.}
   detection. \emph{[Figure 1: task board]}
   \item \textbf{3.4 Vision}: dVRK endoscopic stereo camera; Intel
   RealSense D405 depth camera, fixed external view; External camera for additional view, pedal-triggered.
-  \item \textbf{3.5 Sensing}: PSM kinematics; Arduino-based
+  \item \textbf{3.5 Sensing}: robot kinematics; Arduino-based
   task start/end trigger; ATI force sensor under the task pad.
 \end{itemize}
 
@@ -173,7 +173,7 @@ in \texttt{sections/background.tex}.}
   both arms. \emph{[Figure 3: GUI screenshot]} [TODO: source code
   reference/appendix]
   \item \textbf{4.3 Kinematic Metrics}: Path length and rate of
-  orientation change, both computed directly from PSM kinematics.
+  orientation change, both computed directly from robot kinematics.
   Path length: cumulative Euclidean distance between tool-tip
   samples. Rate of orientation change: quaternion difference between
   orientation samples $\to$ rotation angle $\to$ divided by elapsed
@@ -230,7 +230,7 @@ in \texttt{sections/background.tex}.}
   registration, up axis from 3 equal-height clicks, then all 12 peg
   tops clicked and averaged over 30 frames each, reviewed in 3D for
   outliers; (3) record \& extract, color+depth recorded to one file
-  per session (PSM kinematics recorded separately), then frames +
+  per session (robot kinematics recorded separately), then frames +
   aligned depth extracted; (4) segmentation, SAM2 segments the
   cylinder from a few clicked points, propagated through the clip;
   (5) visualization, each frame's masked pixels deprojected to 3D,

@@ -73,7 +73,7 @@ Single \\[4pt]
 \hline
 Contact force &
 Continuous, read live; shown after trial ends &
-Popup: peak force, threshold crossings, force/time graph &
+Popup: peak force, threshold crossings, force/time graph (GUI)&
 Multiple \\[4pt]
 \hline
 Additional camera &
@@ -118,7 +118,7 @@ while the clock runs.\footnote{Implementation details in
 \subsection{Kinematic Metrics}
 \label{subsec:kinematic_metrics}
 
-Two measures are computed directly from PSM kinematics, not vision:
+Two measures are computed directly from robot kinematics, not vision:
 path length and rate of orientation change. Both accumulate
 continuously while the trial clock runs, from consecutive tool-tip
 pose samples.
@@ -158,7 +158,7 @@ reported in degrees per second.\footnote{Implementation details in
 \texttt{metrics\_tracker.py}~\cite{dvrk_shujiro}.} Unlike path length, this is not drawn
 in the GUI: it is printed to the terminal once per second during the
 trial. This measure could separate expert from novice
-performance on needle-driving and suturing tasks, with experienced 
+performance on needle-driving and suturing tasks~\cite{sharon2021}, with experienced 
 surgeons almost twice as fast in orientation change as
 novices in both of their datasets.
 
@@ -179,7 +179,8 @@ noise.\footnote{Implementation details in
 \texttt{arduino/force\_orientation\_bridge.py}~\cite{dvrk_shujiro}.}
 The same smoothed signal is used for the peak value, the
 threshold-crossing count, and the plotted graph below, so all three
-stay consistent with each other. Once the trial ends, a popup window, shown for a few seconds, reports
+stay consistent with each other. Once the trial ends, a popup window 
+(Figure~\ref{fig:integrated_trial}.G), shown for a few seconds, reports
 the peak (smoothed) force reached during the trial, how many times it
 crossed a fixed contact threshold of 5~N, and a graph of the smoothed
 force against time over the trial, with that peak and threshold
@@ -199,11 +200,11 @@ a second time through vision was redundant, and narrowing to one class
 let the detector concentrate on the one object every downstream
 measure actually depends on.
 
-The labeled frames were combined with a larger set of unlabeled frames
-from the same recordings, auto-labeled using an earlier checkpoint of
-the detector; frames where that checkpoint found nothing were kept as
-background frames rather than dropped. This combined set was split
-70/20/10 into training, validation, and test sets.
+We expanded the manually labeled data by having an earlier version of
+the detector auto-label more frames from the same recordings. Frames
+the earlier model found empty were kept as negative examples rather
+than discarded. The full dataset was then split 70/20/10 for training,
+validation, and testing.
 
 The detector itself is a YOLOv8s model, pretrained on COCO and
 fine-tuned on this dataset for 100 epochs at 640$\times$640
@@ -215,7 +216,7 @@ jitter ($\pm 0.3$), translation ($\pm 0.1$), mosaic augmentation
 Final detector performance, measured on the held-out test split, is
 reported in Section~\ref{subsec:results_detection}.\footnote{Implementation
 details in \texttt{scripts/1\_extract\_frames.py} through
-\texttt{scripts/5\_realtime\_infer.py}~\cite{dvrk_shujiro}.}
+\texttt{5\_realtime\_infer.py}~\cite{dvrk_shujiro}.}
 
 At inference time, the detector runs continuously on the left camera
 frame, at a lower resolution than training (320$\times$320), and
@@ -236,10 +237,10 @@ partial occlusion: if an object blocks part of the cylinder and splits
 a color region into multiple visible components, all sufficiently large
 components still contribute to the estimated centroid.
 
-The orientation angle is the angle between the two centroids,
-measured so that $0^\circ$ means the white cap sits directly above
-the blue body (upright) and $\pm 180^\circ$ means the cylinder is
-inverted \footnote{Implementation
+The orientation angle is the angle between the two centroids, defined
+so that $0^\circ$ is upright and $\pm 180^\circ$ is inverted
+(Figure~\ref{fig:cylinder_orientation})
+\footnote{Implementation
 details in \texttt{scripts/6\_cylinder\_orientation.py}~\cite{dvrk_shujiro}.}:
 \begin{equation}
 \theta = \operatorname{atan2}(x_{\text{blue}} - x_{\text{white}},\;
@@ -256,28 +257,23 @@ $\theta \approx \pm 180^\circ$. (C) On its side, tilted.}
 \end{figure}
 
 At placement, this angle is compared with the color of the lit target
-peg to verify that the cylinder has been placed with the required side
-facing downward. For a blue target peg, the cylinder must be upright,
-with the blue body facing down and the white cap facing up
-($|\theta| \le 20^\circ$). For a white target peg, the cylinder must be
-inverted, with the white cap facing down and the blue body facing up
-($|\theta| \ge 160^\circ$). Orientations between these ranges,
-including a cylinder placed on its side, fail the check.
+peg to verify that the cylinder landed with the required side facing
+down: upright ($|\theta| \le 20^\circ$) for a blue target peg,
+inverted ($|\theta| \ge 160^\circ$) for a white target peg.
+Orientations between these ranges, including a cylinder placed on its
+side, fail the check.
 
 The check is performed half a second after the target peg is hit,
 allowing the cylinder time to settle. If no cylinder is detected in the
-crop, the system retries up to three times at intervals of half a
-second.
+crop, the system retries up to three times, spaced half a second
+apart; if the cylinder still cannot be found after three attempts, the
+orientation check is left undetermined for that trial rather than
+marked as a failure.
 
 \subsection{Object State Detection}
 \label{subsec:object_state}
 
-At placement, the two checks from
-Section~\ref{subsec:angular_displacement} determine whether the
-cylinder landed correctly, upright and with the cued color facing
-down, against the lit target peg (Section~\ref{subsec:task}).
-
-Separately, a classifier tracks the cylinder across four states:
+A classifier tracks the cylinder across four states:
 stationary (not moving at all), held (grasped by the instrument),
 dropped (in between stationary and held states), and lost (out of the ECM's view). This
 tracks one cylinder at a time, not multiple cylinders in play at once.

@@ -7,9 +7,9 @@
 Experiments were conducted using a dVRK (see picture on the title page)~\cite{dvrk}, 
 consisting of a 
 da Vinci S surgeon console connected to da Vinci Si patient-side manipulators 
-fitted with bipolar fenestrated forceps. Two patient-side manipulators, 
-PSM1 and PSM2, were available and could be operated either individually 
-or simultaneously.
+fitted with bipolar fenestrated forceps. Two patient-side manipulators,
+PSM1 and PSM2, controlling the right and left arm respectively, were
+available and could be operated either individually or simultaneously.
 
 The task (Figure~\ref{fig:task_sequence}) is to move cylinders between pegs.
 Each cylinder is two-toned, blue on the bottom face and white on the top, so
@@ -66,7 +66,7 @@ live.
 An Intel RealSense D405 depth camera was mounted next to the ECM
 (Figure~\ref{fig:ecm_pedals}). Its depth stream is not used live;
 instead, it is used post-hoc for the SAM2-based 3D localization
-described in Section~\ref{sec:methods}. Alongside the D405, a second
+described in Section~\ref{subsec:localization}. Alongside the D405, a second
 camera, a Logitech HD1080 webcam, was tried as an optional live second
 view for the participant, at either the top or the side of the task
 pad, with an extra pedal to switch to it during the task. This live
@@ -82,13 +82,14 @@ adding one made the setup less realistic rather than more.
 \centering
 \includegraphics[width=0.9\textwidth]{figures/depth_ecm_single_pedals_force.png}
 \caption{Camera, pedal, and force sensor setup. A: the dVRK ECM with
-the Intel RealSense D405 mounted on the side; the white arrows mark
+the Intel RealSense D405 mounted on the side (front right); the white arrows mark
 the two positions tried for a live second camera, on the top and on
 the side of the task pad. B: the camera tried for that live second
 view, a Logitech HD1080 webcam. C: the extra foot pedal (corner right)
 used to switch to that view during a trial; this live second-view
 setup was not adopted into the final system. D: the ATI force sensor. 
-E: the same sensor mounted under the task pad, circled in red.}
+E: the force sensor mounted beneath the task pad; its location is
+circled in red.}
 \label{fig:ecm_pedals}
 \end{figure}
 
