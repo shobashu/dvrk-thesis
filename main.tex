@@ -50,9 +50,10 @@ point in the loop. Peg transfer is one of the core Fundamentals of
 Laparoscopic Surgery (FLS) tasks used to train surgeons on instrument
 control, making it a natural benchmark for automated skill assessment
 on the dVRK. The system fuses kinematic, visual, and force data through
-an event-triggered pipeline. Two measures are provided live, during
-the trial: trial time, gated by an Arduino signal, and
-instrument path length, from robot kinematics. Two further measures
+an event-triggered pipeline. Three measures are provided live, during
+the trial: trial time, gated by an Arduino signal; instrument path
+length, from robot kinematics; and cylinder state (stationary, held,
+dropped, or lost), from an object-state classifier. Two further measures
 are reported right after the trial. Cylinder orientation at placement, from
 HSV segmentation on a YOLOv8-detected cylinder, and contact force,
 sensed continuously by a sensor under the task pad, are both reported
