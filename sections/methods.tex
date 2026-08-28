@@ -36,17 +36,23 @@ multiple in play at once.
 \textbf{Feedback} & \textbf{Cylinders} \\
 \hline
 Trial time &
-Continuous, lift-to-placement &
+Continuous, 
+
+lift-to-placement &
 Progress bar (GUI) &
 Multiple \\[4pt]
 \hline
 Path length &
-Continuous, lift-to-placement &
+Continuous, 
+
+lift-to-placement &
 Numeric running total (GUI) &
 Multiple \\[4pt]
 \hline
 Rate of orientation change &
-Continuous, lift-to-placement &
+Continuous, 
+
+lift-to-placement &
 Numeric running value (Terminal) &
 Multiple \\[4pt]
 \hline
@@ -165,8 +171,7 @@ streams its readings over UDP to the main pipeline; a receiver process
 listens for these packets and republishes them as a live force
 signal.\footnote{Implementation details in
 \texttt{scripts/ati\_sensor\_udp\_receiver.py}~\cite{dvrk_shujiro}.}
-Contact force is therefore read live throughout the trial, so the
-measurement itself is real-time. The reported force is the total
+The reported force is the total
 contact force, the Euclidean norm of the sensor's three force
 components. Before use, the raw force signal is smoothed with a trailing moving
 average, over 5 samples, to cut sensor and electrical
@@ -278,33 +283,18 @@ dropped (in between stationary and held states), and lost (out of the ECM's view
 tracks one cylinder at a time, not multiple cylinders in play at once.
 
 A first version used a rule-based classifier, driven by hand-tuned
-thresholds on the YOLOv8 detections frame by frame: pixel
-displacement and velocity, and counters for sudden spikes and settled
-periods. This was not accurate enough on its own, in particular it
-struggled to tell the held and dropped states apart. This rule-based classifier runs one decision pass per
-frame; it first checks whether the cylinder is reliably located, then
-uses its per-frame pixel displacement and a smoothed velocity to
-decide between the four states, with debounce counters so that a bare
-threshold on raw displacement does not flicker between states.
-Figure~\ref{fig:rule_based_decision_tree} lays out the full decision
-tree, with every threshold used.
+thresholds on per-frame pixel displacement and velocity, with debounce
+counters to avoid flicker between states. This was not accurate enough
+on its own, in particular struggling to tell held and dropped apart;
+Figure~\ref{fig:rule_based_decision_tree} (Appendix) lays out the full
+decision tree.
 
-\begin{figure}[h]
-\centering
-\includegraphics[width=1\textwidth]{figures/decision_tree.png}
-\caption{Decision tree used by the rule-based classifier, with the
-threshold value used at each step.}
-\label{fig:rule_based_decision_tree}
-\end{figure}
-
-The rule-based classifier's own output was used to bootstrap training
-data for a learned classifier. For each frame, its rule-based state
-label, pixel velocity, bounding-box position $(x, y)$, and PSM1
-position and orientation quaternion were logged to CSV, alongside a
-video recording of the session. The state column was then
-hand-corrected by watching the recording against the CSV wherever the
-rule-based labeler had gotten it wrong, and this corrected data became
-the ground truth.
+The rule-based classifier's output was used to bootstrap training data
+for a learned classifier: each frame's rule-based label, pixel
+velocity, bounding-box position, and PSM1 pose were logged alongside a
+video recording, then the state label was hand-corrected against the
+video wherever the rule-based labeler was wrong, giving the ground
+truth.
 
 An XGBoost classifier was trained on this corrected data: 300 trees,
 maximum depth 6, learning rate 0.05~\cite{xgboost}. Each frame's feature vector
@@ -326,39 +316,25 @@ reported in Section~\ref{subsec:results_state_classifier}.
 
 The pipeline includes a 3D localization method for the cylinder,
 tracking its $(x, y, z)$ position from the RealSense D405 depth
-stream, for one cylinder at a time. An early version of this method reused the same approach as the
-YOLOv8 object detector (Section~\ref{subsec:object_detection}): record from the depth
-camera, label the cylinder on Roboflow~\cite{roboflow}, and train a
-detector on that view, run live to get a real-time 3D position. This
-did not work well enough to use: detection lagged, accuracy was low,
-and the cylinder's centroid was often poorly localized.
+stream, for one cylinder at a time. An early version reused the live
+YOLOv8 detector (Section~\ref{subsec:object_detection}), but detection
+lagged and the cylinder's centroid was too poorly localized to use.
 
 The final method instead uses Segment Anything Model 2 (SAM2)~\cite{sam2}
-for offline segmentation.\footnote{Implementation details are available
-in \texttt{scripts/depth\_camera/}~\cite{dvrk_shujiro}.} Before data
-collection, the depth camera settings---including depth exposure, gain, laser
-power, color exposure, and white balance---are manually adjusted to
-ensure valid depth measurements across the task board. These settings
-are then fixed for subsequent sessions.
-The camera is also calibrated once before use. The top surfaces of
-three pegs with known equal height are selected to estimate the board's
-vertical axis and compensate for camera tilt. The positions of all
-twelve peg tops are then recorded, with each position averaged over 30
-depth frames. These peg positions provide a fixed 3D reference for the
-task board.
+for offline segmentation. The depth camera and board are calibrated
+once before data collection\footnote{Camera settings and the
+calibration procedure are detailed in
+\texttt{scripts/depth\_camera/}~\cite{dvrk_shujiro}.}: three peg tops
+of known equal height fix the board's vertical axis, and all twelve
+peg-top positions are recorded as a fixed 3D reference.
 
-
-During a session, the D405 color and depth streams are recorded. After
-the session, the recording is processed offline. An evaluator provides
-a small number of point prompts on the cylinder in selected frames, and
-SAM2 propagates the resulting cylinder mask through the rest of the
-video. For each frame, depth values within the mask are converted into
-3D points using the camera calibration. The median of these points is
-used as the estimated cylinder position.
-Comparing the cylinder position with the calibrated peg positions makes
-it possible to calculate the cylinder's height above, and distance from,
-the nearest peg. This also allows the cylinder motion to be visualized
-as a 3D trajectory over the task board.
+During a session, the D405 streams are recorded and processed offline:
+an evaluator places a few point prompts on the cylinder, SAM2
+propagates the mask through the video, and the median depth within the
+mask each frame gives the cylinder's 3D position. Comparing this
+against the calibrated peg positions gives height above, and distance
+from, the nearest peg, and lets the cylinder's motion be visualized as
+a 3D trajectory over the task board.
 
 Although SAM2 produces accurate cylinder masks, mask propagation runs
 at approximately 5 frames per second and is therefore too slow for

@@ -1,0 +1,75 @@
+\appendix
+\section*{Additional Figures/Tables}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=1\textwidth]{figures/decision_tree.png}
+\caption{Decision tree used by the rule-based classifier, with the
+threshold value used at each step.}
+\label{fig:rule_based_decision_tree}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{pictures/old_new_taskpad.png}
+\caption{Comparison of the two task boards. (A) The original board,
+with 1-inch pegs, used for all experiments in this thesis. (B) The
+redesigned board, with 0.5-inch pegs, built from the formative-study
+findings (Section~\ref{subsec:formative_study}) for the future
+closed-loop, difficulty-adaptive task described above, not used in
+this thesis.}
+\label{fig:old_new_taskpad}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\begin{subfigure}[b]{0.32\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/cylinder_state_xgb_v2_per_class_metrics.png}
+\caption{Per-class performance}
+\label{fig:xgb_oof_metrics}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/cylinder_state_xgb_v2_confusion_matrix.png}
+\caption{Confusion matrix}
+\label{fig:xgb_oof_confusion}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/cylinder_state_xgb_v2_feature_importance.png}
+\caption{Feature importances}
+\label{fig:xgb_feature_importance}
+\end{subfigure}
+\caption{Out-of-fold evaluation of the object-state classifier: (a)
+per-class precision/recall/F1, (b) confusion matrix, (c) top-15
+feature importances.}
+\label{fig:xgb_summary}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|p{4.5cm}|c|p{6.5cm}|}
+\hline
+Stage & Time & Note \\
+\hline
+Extract frames & 8.4~s & Video decode only \\[4pt]
+\hline
+Mark cylinder (manual) & 1--2~min & A person clicks the cylinder on
+$\sim$10 sampled frames; not automatable \\[4pt]
+\hline
+Propagate mask (SAM2) & $\sim$80~s & Tracks the mask through all 491
+frames, $\sim$5~fps \\[4pt]
+\hline
+Compute trajectory & 1.9~s & Negligible \\[4pt]
+\hline
+Visualize & Negligible & Plotting only \\
+\hline
+\end{tabular}
+\caption{Per-stage timing of the post-hoc 3D localization pipeline, on
+one 491-frame recording (example of a
+$\sim$98~s trial extracted at 5~fps)~\cite{dvrk_shujiro}.}
+\label{tab:localization_timing}
+\end{table}

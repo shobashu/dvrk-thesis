@@ -31,20 +31,16 @@ measurement system itself, not evidence of improved training outcomes.
 \subsection{Future Work}
 \label{subsec:future_work}
 
-\textbf{A more reliable object-state classifier.} The classifier's
-out-of-fold evaluation is weakest when distinguishing held from dropped
-states and when recognizing lost states, which are most often
-misclassified as held (Section~\ref{subsec:results_state_classifier}).
-One possible alternative is to simplify the problem to stationary versus
-non-stationary classification. In a normal trial, the cylinder is
-expected to be stationary only twice: before pickup and after placement
-on the target peg. An additional stationary period could therefore
-indicate that the cylinder was dropped. This approach would require a
-longer time window for determining stationarity, as well as instructions
-for participants to leave a dropped cylinder still briefly before
-recovering it. Collecting more labeled sessions and incorporating
-features beyond pixel velocity and bounding-box position could also
-improve the current multi-state classifier.
+\textbf{A more reliable object-state classifier.} The classifier is
+weakest at distinguishing held from dropped, and at recognizing lost,
+which is most often misread as held
+(Section~\ref{subsec:results_state_classifier}). One alternative is to
+simplify the problem to stationary versus non-stationary: since the
+cylinder should only be stationary before pickup and after placement,
+an extra stationary period would indicate a drop, though this needs a
+longer stationarity window and participants briefly pausing a dropped
+cylinder before recovering it. More labeled sessions and features
+beyond pixel velocity and bounding-box position could also help.
 
 \paragraph{Multi-cylinder tracking.} The task itself already supports
 trials with all four cylinders in play at once
@@ -56,35 +52,22 @@ the same conditions, rather than falling back to a single cylinder for
 two of them.
 
 \paragraph{A closed-loop, difficulty-adaptive task.} In the longer
-term, the task could automatically adjust its difficulty from one trial
-to the next using the trainee's score on the previous trial
-(Section~\ref{subsec:goal}). For example, good performance could lead
-to a more distant target peg or a stricter orientation requirement.
-Survey feedback from the formative study suggests another way to adjust
-difficulty: both novices and experts reported that the closest and
-farthest peg rows were more difficult than the two middle rows
-(Section~\ref{subsec:formative_study}). The target row could therefore
-also be selected based on the trainee's performance. The real-time
-measures developed in this thesis would provide the scores needed for
-such a system.
+term, the task could automatically adjust its difficulty trial by
+trial based on the trainee's prior score (Section~\ref{subsec:goal}):
+for example a farther target peg, a stricter orientation requirement,
+or a harder target row, since the formative study found both novices
+and experts rated the closest and farthest rows hardest
+(Section~\ref{subsec:formative_study}). Similar performance-driven
+adaptive difficulty has been shown to improve surgical robotics
+training~\cite{rota2024adaptive}; the real-time measures developed in
+this thesis would provide the scores such a system needs.
 
 One initial step in this direction has already been taken. Based on the
 formative study finding that pegs could break, a new task board with
-shorter pegs was built (Figure~\ref{fig:old_new_taskpad}). Although it
+shorter pegs was built (Figure~\ref{fig:old_new_taskpad},
+Appendix). Although it
 was not used in this thesis, it was designed to better withstand the
 rougher handling that may occur in more difficult, adaptive trials.
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.8\textwidth]{pictures/old_new_taskpad.png}
-\caption{Comparison of the two task boards. (A) The original board,
-with 1-inch pegs, used for all experiments in this thesis. (B) The
-redesigned board, with 0.5-inch pegs, built from the formative-study
-findings (Section~\ref{subsec:formative_study}) for the future
-closed-loop, difficulty-adaptive task described above, not used in
-this thesis.}
-\label{fig:old_new_taskpad}
-\end{figure}
 
 \paragraph{A trainee study.} After the adaptive task has been further
 developed, the next step is to evaluate the full system with trainees. Repeating the previous study
